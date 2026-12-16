@@ -12,7 +12,7 @@ description: "موسوعة القرآن الكريم إحدى موسوعات ج�
 | الموسوعة | صفحتها في المنصة | توثيق المطورين |
 |---|---|---|
 | موسوعة القرآن الكريم (QuranEnc) | [افتح صفحتها](https://dev.islamiccontent.org/api-details?id=2) | هذا التوثيق |
-| موسوعة الأحاديث النبوية (HadeethEnc) | [افتح صفحتها](https://dev.islamiccontent.org/api-details?id=1) | [توثيق واجهة HadeethEnc](https://abdullatifalshafei.github.io/Hadith-Enc-Docs/ar/) |
+| موسوعة الأحاديث النبوية (HadeethEnc) | [افتح صفحتها](https://dev.islamiccontent.org/api-details?id=1) | [توثيق واجهة HadeethEnc](https://islamiccontent.github.io/Hadith-Enc-Docs/ar/) |
 | منصة إسلام هاوس (IslamHouse) | [افتح صفحتها](https://dev.islamiccontent.org/api-details?id=3) | |
 
 ابدأ من المنصة إذا احتاج تطبيقك إلى أكثر من ترجمات القرآن الكريم، مثل الأحاديث وشروحها، أو الكتب والمقالات، أو الفتاوى. ولاستخدام عدة موسوعات من أداة واحدة، انظر [حزمة SDK](/ar/tools/sdk/). ولإتاحتها كلها لمساعد ذكاء اصطناعي دفعة واحدة، انظر [MCP](/ar/tools/mcp/).

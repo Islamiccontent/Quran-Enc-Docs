@@ -10,7 +10,7 @@ QuranEnc is one of the encyclopedias published by the [Association for Multi-lin
 | Encyclopedia | On the platform | Developer docs |
 |---|---|---|
 | The Noble Quran Encyclopedia (QuranEnc) | [Open its page](https://dev.islamiccontent.org/api-details?id=2) | These pages |
-| The Prophetic Hadith Encyclopedia (HadeethEnc) | [Open its page](https://dev.islamiccontent.org/api-details?id=1) | [HadeethEnc API docs](https://abdullatifalshafei.github.io/Hadith-Enc-Docs/) |
+| The Prophetic Hadith Encyclopedia (HadeethEnc) | [Open its page](https://dev.islamiccontent.org/api-details?id=1) | [HadeethEnc API docs](https://islamiccontent.github.io/Hadith-Enc-Docs/) |
 | IslamHouse | [Open its page](https://dev.islamiccontent.org/api-details?id=3) | |
 
 Start there when an application needs more than translations of the Quran: hadiths with their explanations, books and articles, fatwas. To use several encyclopedias from one client, see the [SDK](/tools/sdk/); to give them all to an AI assistant at once, see [MCP](/tools/mcp/).

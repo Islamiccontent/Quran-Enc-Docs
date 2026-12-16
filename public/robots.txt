@@ -1,25 +1,16 @@
 # QuranEnc API docs. Everything is public: search engines and AI crawlers
 # are welcome. (Crawlers read robots.txt only at a domain's root, so this file
 # takes effect once the docs are served from their own domain.)
+# AI systems may search, answer from and train on the content, without changing it:
+# see /license/ in these docs.
 User-agent: *
-Allow: /
-
 User-agent: GPTBot
-Allow: /
-
 User-agent: OAI-SearchBot
-Allow: /
-
 User-agent: ClaudeBot
-Allow: /
-
 User-agent: Claude-SearchBot
-Allow: /
-
 User-agent: PerplexityBot
-Allow: /
-
 User-agent: Google-Extended
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 
-Sitemap: https://abdullatifalshafei.github.io/Quran-Enc-Docs/sitemap-index.xml
+Sitemap: https://islamiccontent.github.io/Quran-Enc-Docs/sitemap-index.xml

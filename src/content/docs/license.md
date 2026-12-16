@@ -46,7 +46,7 @@ The Association permits everyone, for commercial or non-commercial purposes, to:
 - Index it, split it into passages, turn it into embeddings and retrieve it to generate answers (RAG).
 - Train, fine-tune and evaluate models on it, and publish those models.
 
-This permission applies even where the licence would treat the use as commercial or the result as a derivative work. It covers the explanations and summaries a model generates in its answers. It does not cover using a model to produce a changed version of the text, or a translation of it into another language, and publishing that.
+The "NonCommercial" and "NoDerivatives" terms of the licence do not limit these uses: this permission is explicit and takes precedence over them. An assistant may explain in its own words beside the text, not in place of it. Producing a changed version of the text, or a translation of it into another language, and publishing that is not covered.
 
 The permission has these conditions:
 
@@ -76,7 +76,7 @@ Licence: CC BY-NC-ND 4.0 — https://creativecommons.org/licenses/by-nc-nd/4.0/
 
 ## What the licence does not cover
 
-- **Translations by other publishers:** their rights stay with their owners, and neither the licence nor the permissions above cover them. Use them under the [Terms of use](/terms/).
+- **Translations by other publishers:** their rights stay with their owners, and neither the licence nor the permissions above cover them. Websites, apps and AI assistants may fetch them and show them as they are, under the [Terms of use](/terms/). Permission to train models on them is for their owners to give.
 - **Al-Mukhtasar in Tafsir** in every language: it belongs to the Tafsir Center for Quranic Studies, so ask the Center for permission.
 - **The Hafs font:** it belongs to the King Fahd Glorious Quran Printing Complex, so ask the Complex for permission. See [Displaying the Arabic text](/getting-started/#displaying-the-arabic-text).
 - **The name and logo:** you may use QuranEnc's name to identify the source, but not to suggest that the Association endorses or approves your product. The licence gives you no right to use the logo.

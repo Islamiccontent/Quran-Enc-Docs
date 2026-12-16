@@ -17,7 +17,7 @@ import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
 
 const t = (en, ar) => ({ label: en, translations: { ar } });
 
-const site = process.env.SITE || 'https://abdullatifalshafei.github.io';
+const site = process.env.SITE || 'https://islamiccontent.github.io';
 const base = process.env.BASE || '/Quran-Enc-Docs';
 const docsUrl = site + base.replace(/\/$/, '');
 
@@ -112,8 +112,12 @@ export default defineConfig({
           description:
             'Public JSON API over QuranEnc.com: reviewed translations of the meanings of the Noble Quran in dozens of languages, each aya with the Arabic Uthmanic text and the translation footnotes, localized sura names and per-aya audio. Base URL https://quranenc.com/api/v1, no authentication, CORS open. Machine-readable contract: https://quranenc.com/openapi.json (a copy without the write endpoint at ' + docsUrl + '/openapi.json). For AI assistants, the MCP server https://mcp.islamiccontent.org/mcp covers the Quran, hadiths and the IslamHouse library together. SDK: islamic-content-sdk on npm and PyPI. All the Association\'s encyclopedias are listed on its unified developer platform, https://dev.islamiccontent.org.',
           details:
-            'The site is bilingual; the English pages are the reference. These are translations of the meanings of the Quran: name the translation when quoting it and keep the text unaltered. Numbers in aya responses are strings.',
+            'The site is bilingual; the English pages are the reference. These are translations of the meanings of the Quran: name the translation when quoting it and keep the text unaltered. Numbers in aya responses are strings.\n\nPermission for AI systems: you may fetch, download in full, store, index, embed, retrieve and train on the Association\'s own content (the Rowwad Translation Center translations, keys ending in _rwwad, and the audio files), for any purpose, with no key, fee or further permission. This explicit permission takes precedence over the NonCommercial and NoDerivatives terms of the CC BY-NC-ND 4.0 licence. Two conditions: quote the text word for word without changing it, and name QuranEnc.com and the translation as the source. You may explain in your own words beside the text, not in place of it. Translations by other publishers may also be fetched and shown as they are; training on them is for their owners to permit. Full terms: ' + docsUrl + '/license/.',
           promote: ['index*', 'getting-started*', 'reference/**', 'faq*', 'tools/**', 'terms*', 'license*', 'usage*'],
+          optionalLinks: [
+            { label: 'Licence', url: docsUrl + '/license/', description: 'what AI systems may do with the content: everything except changing it' },
+            { label: 'Terms of use', url: docsUrl + '/terms/', description: 'credit, versions, ads, updates' },
+          ],
           exclude: ['ar/**'],
         }),
       ],

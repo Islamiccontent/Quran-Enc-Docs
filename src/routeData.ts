@@ -112,6 +112,7 @@ export const onRequest = defineRouteMiddleware((context) => {
       documentation: homeUrl,
       provider: { '@id': orgId },
       isAccessibleForFree: true,
+      termsOfService: `${homeUrl}license/`,
       keywords: SEO.api.keywords.join(', '),
       sameAs: SEO.api.source.url,
     });

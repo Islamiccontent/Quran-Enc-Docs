@@ -28,7 +28,7 @@ Its tools:
 | `browse_library`, `get_library_item`, `list_library_categories` | The IslamHouse library. |
 | `list_languages` | The languages each source supports. |
 
-Every result carries a link to its source, and the server tells the assistant to cite it and to quote the text rather than rephrase it. Step-by-step setup for each client is at [mcp.islamiccontent.org](https://mcp.islamiccontent.org/en).
+Every result carries a link to its source, and the server tells the assistant to cite it and to quote the text rather than rephrase it. An assistant may fetch the content and answer from it without further permission, as long as it does not change the text: see [Licence](/license/#ai-and-automated-access). Step-by-step setup for each client is at [mcp.islamiccontent.org](https://mcp.islamiccontent.org/en).
 
 ## The local npm package
 

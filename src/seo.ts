@@ -34,5 +34,5 @@ export const SEO = {
     url: 'https://islamiccontent.sa',
     sameAs: ['https://dev.islamiccontent.org', 'https://quranenc.com', 'https://hadeethenc.com'],
   },
-  repository: 'https://github.com/AbdullatifAlshafei/Quran-Enc-Docs',
+  repository: 'https://github.com/Islamiccontent/Quran-Enc-Docs',
 };

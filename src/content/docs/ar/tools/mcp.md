@@ -28,7 +28,7 @@ claude mcp add --transport http islamic-content https://mcp.islamiccontent.org/m
 | `browse_library`، `get_library_item`، `list_library_categories` | مكتبة إسلام هاوس. |
 | `list_languages` | اللغات المتاحة في كل مصدر. |
 
-كل نتيجة تتضمن رابط مصدرها، ويتضمن الخادم تعليمات توجّه المساعد إلى ذكر الرابط ونقل النص كما هو دون إعادة صياغته. تجد طريقة الإعداد خطوة بخطوة لكل تطبيق في [mcp.islamiccontent.org](https://mcp.islamiccontent.org).
+كل نتيجة تتضمن رابط مصدرها، ويتضمن الخادم تعليمات توجّه المساعد إلى ذكر الرابط ونقل النص كما هو دون إعادة صياغته. وللمساعد أن يجلب المحتوى ويجيب منه دون إذن آخر، بشرط ألا يغيّر النص. انظر [الترخيص](/ar/license/#الذكاء-الاصطناعي-والسحب-الآلي). تجد طريقة الإعداد خطوة بخطوة لكل تطبيق في [mcp.islamiccontent.org](https://mcp.islamiccontent.org).
 
 ## الحزمة المحلية على npm
 
