@@ -59,7 +59,7 @@ export const onRequest = defineRouteMiddleware((context) => {
   if (actions) for (const action of actions) action.link = withBase(base, action.link);
 
   // Home page <title>.
-  const isHome = route.id === '' || route.id === 'ar' || entry.data.template === 'splash';
+  const isHome = route.id === '' || route.id === 'ar' || Boolean(entry.data.hero);
   if (isHome) {
     const title = head.find((h) => h.tag === 'title');
     if (title) title.content = SEO.homeTitle[lang];
