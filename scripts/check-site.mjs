@@ -2,18 +2,22 @@
 //
 //   npm run build && node scripts/check-site.mjs      (or: npm run check:site)
 //
-// - every internal link leads to a page or a file that exists, and its #anchor
-//   to a heading on that page, in both languages;
+// - every internal link leads to a page or a file that exists, its #anchor to
+//   a heading on that page and its ?try= to a "Try it" form there, in both
+//   languages;
 // - the English and the Arabic pages are the same set, with the same
-//   operations, tables and code blocks on each;
+//   operations, tables and code blocks on each, and an Arabic page has the
+//   words of its search dialog and copy buttons in Arabic;
 // - every operation of src/data/operations.mjs is on its page and on "All
-//   endpoints";
+//   endpoints", and each "Try it" form has what keeps the page true to its
+//   fields (the mark of a previous answer, the samples' note, the link);
 // - every page has a Markdown copy with nothing left of its components;
 // - /llms.txt and /llms-small.txt stay within their sizes and name every request;
 // - the two OpenAPI files and the recipe files are what they should be;
 // - a number written by hand ("59 languages") still matches the shared source.
 //
-// Exits 1 when a check fails. Reads SITE and BASE as astro.config.mjs does.
+// Exits 1 when a check fails. The site's address comes from src/site.mjs
+// (SITE and BASE, or its defaults), as it does for astro.config.mjs.
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, posix, relative, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,12 +28,12 @@ const load = (file) => import(pathToFileURL(join(root, file)).href);
 
 const { AUDIO_BASE, FACTS, operations } = await load('src/data/operations.mjs');
 const { PAGES } = await load('src/data/nav.mjs');
+const { UI } = await load('src/data/ui.mjs');
 const { baseOf, displayPaths } = await load('src/lib/request.mjs');
 const { mdPath } = await load('src/lib/paths.mjs');
 
-const SITE = process.env.SITE || 'https://islamiccontent.github.io';
-const BASE = (process.env.BASE || '/Quran-Enc-Docs').replace(/\/$/, '');
-const docsUrl = SITE + BASE;
+const { base, docsUrl } = await load('src/site.mjs');
+const BASE = base.replace(/\/$/, '');
 
 // Sizes the machine files must keep (bytes). /llms.txt has to answer in one
 // small request; /llms-small.txt is the concise form of the whole reference.
@@ -118,7 +122,8 @@ for (const page of pages.values()) {
   const here = `${BASE}/${page.slug}${page.slug ? '/' : ''}`;
   for (const href of new Set(page.links)) {
     if (/^(https?:|mailto:|tel:|\/\/)/.test(href) || href === '') continue;
-    const [rawPath, rawHash] = href.split('#');
+    const [address, rawHash] = href.split('#');
+    const [rawPath, query] = address.split('?');
     const hash = rawHash === undefined ? undefined : decode(rawHash);
     let found = page;
     if (rawPath) {
@@ -131,6 +136,9 @@ for (const page of pages.values()) {
       if (!check(Boolean(found), `/${page.slug}: "${href}" leads nowhere`)) continue;
     }
     if (hash && found !== 'file') check(found.ids.has(hash), `/${page.slug}: "${href}" has no such heading on /${found.slug}`);
+    // "?try=<operation>" opens that operation's form (src/scripts/actions.ts): the page must have it.
+    const form = new URLSearchParams(query ?? '').get('try');
+    if (form !== null) check(found !== 'file' && found.ids.has(`try-${form}`), `/${page.slug}: "${href}" opens a Try it form that ${found === 'file' ? 'a file' : '/' + found.slug} does not have`);
   }
 }
 
@@ -158,6 +166,26 @@ for (const page of pages.values()) {
   }
   const forms = (p) => [...p.ids].filter((id) => id.startsWith('try-')).sort().join(' ');
   check(forms(page) === forms(arabic), `/${page.slug}: the Try it forms differ between the languages`);
+  // The interface's own words on an Arabic page. A code block drawn by a
+  // component takes its language from the component (locale={lang}), and the
+  // search dialog its sentences from src/content/i18n/ar.json: without them
+  // both fall back to English.
+  const english = arabic.html.match(/title="Copy to clipboard"|data-copied="Copied!"/)?.[0];
+  check(!english, `/${arabic.slug}: a code block's copy button is in English (${english}): its <Code> needs locale={lang}`);
+  const search = entities(arabic.html.match(/data-translations="([^"]*)"/)?.[1] ?? '');
+  for (const key of ['many_results', 'one_result', 'zero_results', 'clear_search', 'load_more']) {
+    check(search.includes(`"${key}":`), `/${arabic.slug}: the search dialog has no Arabic "${key}" (src/content/i18n/ar.json)`);
+  }
+}
+// Each "Try it" form has the place where a previous answer is named and the
+// button that copies its link, and the samples beside it the note that they
+// follow the form.
+for (const page of pages.values()) {
+  const forms = count(page.html, /class="tryit/g);
+  if (!forms) continue;
+  for (const [what, pattern] of Object.entries({ 'marks of a previous answer': /data-previous/g, 'link buttons': /data-copy-link/g, 'notes under the samples': /data-follow/g })) {
+    check(count(page.html, pattern) === forms, `/${page.slug}: ${forms} Try it forms, ${count(page.html, pattern)} ${what}`);
+  }
 }
 // Every page of the sidebar exists, and every page is in the sidebar.
 const inNav = new Set(PAGES.map((p) => p.slug));
@@ -184,14 +212,29 @@ for (const lang of ['en', 'ar']) {
     const badges = count(index, new RegExp(`class="method ${method.toLowerCase()}"`, 'g'));
     check(badges === requests, `/${prefix}reference/all: the index marks ${badges} requests as ${method}, there are ${requests}`);
   }
+  // The listing counts for less in the search than the pages it sums up, so a
+  // search for an operation finds its own page first.
+  check(/<div data-pagefind-weight="0?\.\d+">\s*<p>/.test(everything?.html ?? ''), `/${prefix}reference/all: the listing has lost its lower search weight (data-pagefind-weight)`);
+  // The home page's hero shows one request with a link that opens its form.
+  check(Boolean(pages.get(prefix.replace(/\/$/, ''))?.links.some((href) => href.includes('?try='))), `/${prefix}: the hero has no request with a link to its Try it form`);
   for (const op of operations) {
     const page = pages.get(prefix + op.page);
     if (!check(Boolean(page), `${op.id}: its page /${prefix}${op.page} was not built`)) continue;
     if (op.anchor[lang]) check(page.ids.has(op.anchor[lang]), `${op.id}: /${prefix}${op.page} has no heading #${op.anchor[lang]}`);
-    if (!op.write) check(page.ids.has(`try-${op.id}`), `${op.id}: no Try it form on /${prefix}${op.page}`);
-    else check(!page.html.includes('class="tryit'), `${op.id}: the write endpoint must not have a Try it form`);
+    if (!op.write) {
+      check(page.ids.has(`try-${op.id}`), `${op.id}: no Try it form on /${prefix}${op.page}`);
+      // The form's link leads to its section, and the form knows the example its samples show.
+      const form = entities(page.html.match(new RegExp(`<div class="tryit[^>]*\\sid="try-${op.id}"[^>]*>`))?.[0] ?? '');
+      check(form.includes(`data-anchor="${op.anchor[lang] ?? ''}"`) || (!op.anchor[lang] && !form.includes('data-anchor=')), `${op.id}: the Try it form on /${prefix}${op.page} does not name its section (data-anchor)`);
+      check(form.includes('"example":{'), `${op.id}: the Try it form on /${prefix}${op.page} does not know its example (data-request)`);
+    } else check(!page.html.includes('class="tryit'), `${op.id}: the write endpoint must not have a Try it form`);
     for (const path of displayPaths(op)) check(page.html.includes(entities(path)) || page.html.includes(path), `${op.id}: /${prefix}${op.page} does not show ${path}`);
     check(Boolean(everything?.ids.has(op.id)), `${op.id}: missing from /${prefix}reference/all`);
+    // Its link there promises "Try it" only where the section has the form.
+    const section = everything?.html.match(new RegExp(`<section class="compact-op" id="${op.id}"[\\s\\S]*?</section>`))?.[0] ?? '';
+    const label = entities(all(section, /<a\s[^>]*>([^<]*)<\/a>/g).at(-1)?.[1] ?? '').trim();
+    const expected = op.write ? UI[lang].detailsOnly : UI[lang].details;
+    check(label === expected, `${op.id}: its link on /${prefix}reference/all says "${label}", expected "${expected}"`);
     for (const path of displayPaths(op)) {
       check(index.includes(`data-copy="${baseOf(op)}${path}"`), `${op.id}: the index of /${prefix}reference/all does not list ${op.method} ${path}`);
     }
@@ -301,6 +344,13 @@ if (check(Boolean(full && readonly), 'openapi.json or openapi-readonly.json was 
   check(!methods(readonly).some((m) => !m.startsWith('GET ')), `openapi-readonly.json has a request that writes: ${methods(readonly).filter((m) => !m.startsWith('GET '))}`);
   const reads = methods(full).filter((m) => m.startsWith('GET ')).sort().join('\n');
   check(reads === methods(readonly).sort().join('\n'), 'openapi-readonly.json does not have the same GET requests as openapi.json');
+  // Each names its documentation: these docs, which scripts/public-openapi.mjs
+  // adds, or the address QuranEnc's own document comes to give.
+  for (const [name, spec] of Object.entries({ 'openapi.json': full, 'openapi-readonly.json': readonly })) {
+    const docs = spec.externalDocs?.url ?? '';
+    if (!check(docs !== '', `${name} names no documentation (externalDocs)`)) continue;
+    if (docs.startsWith(docsUrl + '/')) check(Boolean(target(docs.slice(docsUrl.length))), `${name}: its externalDocs, ${docs}, is not a page of this build`);
+  }
 }
 for (const name of readdirSync(join(root, 'src/examples'))) {
   const built = join(dist, 'examples', name);

@@ -7,14 +7,18 @@
 //
 //   node scripts/public-openapi.mjs [https://quranenc.com/openapi.json]
 //
-// QuranEnc publishes the spec itself, so nothing here is written by hand:
-// `npm run build` fetches the live document first, and neither file is
-// committed. The note endpoint sends a note to the translation's human
-// reviewers, so a "Send" button on a docs page is the wrong place for it;
-// the Notes page documents it instead.
+// QuranEnc publishes the spec itself, so nothing of the API is written by hand
+// here: `npm run build` fetches the live document first, and neither file is
+// committed. Both get one field the document does not have: `externalDocs`,
+// the address of these docs (src/site.mjs).
+//
+// The note endpoint sends a note to the translation's human reviewers, so a
+// "Send" button on a docs page is the wrong place for it; the Notes page
+// documents it instead.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { docsUrl } from '../src/site.mjs';
 
 const source = process.argv[2] || 'https://quranenc.com/openapi.json';
 const out = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
@@ -23,6 +27,9 @@ const out = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'public');
 const res = await fetch(source, { headers: { 'User-Agent': 'quranenc-api-docs/1.0' } });
 if (!res.ok) throw new Error(`${source} answered ${res.status}`);
 const spec = await res.json();
+// The one addition: where these docs are, for the tools and the readers that
+// follow `externalDocs`. If QuranEnc's document comes to name its own, it stays.
+spec.externalDocs ??= { description: 'QuranEnc API documentation', url: docsUrl + '/' };
 
 const readonly = structuredClone(spec);
 readonly.paths = {};

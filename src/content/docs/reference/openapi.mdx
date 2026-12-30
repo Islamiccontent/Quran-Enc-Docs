@@ -6,7 +6,7 @@ tableOfContents: false
 
 The API as an OpenAPI 3.1 document, rendered below with a client to try every read request from this page. Two files, for code generators and API clients:
 
-- [/openapi.json](/openapi.json): QuranEnc's own document (`https://quranenc.com/openapi.json`) with every endpoint, copied at each build of these docs.
+- [/openapi.json](/openapi.json): QuranEnc's own document (`https://quranenc.com/openapi.json`) with every endpoint, copied at each build of these docs. The copy adds one field, `externalDocs`, which links to these docs.
 - [/openapi-readonly.json](/openapi-readonly.json): the same without `POST /translations/note`, the file this page renders. A note reaches human reviewers, so it has no **Send** button here; see [Notes](/reference/notes/).
 
 Open an endpoint, fill its parameters and **Send**; the request goes straight to `https://quranenc.com/api/v1`. Each operation also has a **Try it** form on its own page.

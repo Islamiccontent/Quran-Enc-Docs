@@ -7,6 +7,10 @@
 //   page's own text (the slot), errors and what to do about them, related
 //   operations.
 //
+// The code samples follow the form (src/scripts/actions.ts): they show the
+// request its fields build, and a line under them says so while they differ
+// from the example, whose response stays as documented.
+//
 // The page writes the heading and anything that is not in the record:
 //
 //   ## A single aya
@@ -20,7 +24,8 @@ import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
 import { opById } from '../data/operations.mjs';
 import { UI } from '../data/ui.mjs';
 import { inlineHtml } from '../lib/inline.mjs';
-import { baseOf, displayPaths, errorsTitle, errorWhen, opHref, paramStatus, responseLang, samples } from '../lib/request.mjs';
+import { baseOf, buildUrl, displayPaths, errorsTitle, errorWhen, formOf, opHref, paramStatus, responseLang, samples } from '../lib/request.mjs';
+import { echoOf } from '../lib/url.mjs';
 import { withBase } from '../plugins/rehype-base-links.mjs';
 import TryIt from './TryIt.astro';
 import UrlBar from './UrlBar.astro';
@@ -37,6 +42,16 @@ const link = (href: string) => withBase(import.meta.env.BASE_URL, href);
 const html = (text: string) => inlineHtml(text, link);
 const paths = displayPaths(op);
 const tryId = op.write ? undefined : `try-${op.id}`;
+const code = samples(op);
+// What the form replaces in the samples must be in them, or they would stop following it unnoticed.
+if (tryId) {
+  const form = formOf(op);
+  for (const text of [buildUrl(op), ...echoOf(form.echo, form.params, form.example), ...form.ofExample]) {
+    if (!code.some((sample) => sample.code.includes(text))) {
+      throw new Error(`<Operation id="${op.id}">: no code sample has ${JSON.stringify(text)}, which the "Try it" form is to keep in step with its fields`);
+    }
+  }
+}
 // A parameter's name in the pieces a narrow screen may break it into: after each underscore.
 const nameParts = (name: string) => name.split(/(?<=_)/);
 ---
@@ -73,18 +88,30 @@ const nameParts = (name: string) => name.split(/(?<=_)/);
 
   {tryId && <TryIt op={op} lang={lang} id={tryId} />}
 
-  <Tabs syncKey="lang">
+  <div class="op-samples" data-samples>
+    <Tabs syncKey="lang">
+      {
+        code.map((sample) => (
+          <TabItem label={sample.label}>
+            <Code code={sample.code} lang={sample.lang} locale={lang} />
+          </TabItem>
+        ))
+      }
+    </Tabs>
     {
-      samples(op).map((sample) => (
-        <TabItem label={sample.label}>
-          <Code code={sample.code} lang={sample.lang} />
-        </TabItem>
-      ))
+      tryId && (
+        <p class="follow" data-follow hidden>
+          <span>{t.followNote}</span>
+          <button type="button" class="act" data-restore>
+            {t.restoreExample}
+          </button>
+        </p>
+      )
     }
-  </Tabs>
+  </div>
 
   <p class="op-label">{t.response}</p>
-  <Code code={op.example.response} lang={responseLang(op)} />
+  <Code code={op.example.response} lang={responseLang(op)} locale={lang} />
 
   <slot />
 

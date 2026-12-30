@@ -3,9 +3,13 @@
 // for: an index of all requests (every form of each, with its method in
 // colour and a button that copies its address), then each operation in a few
 // lines (request, parameters, one example, errors) with a link to its full
-// section. Drawn
-// from src/data/operations.mjs; the page's Markdown copy and /llms-small.txt
-// use the same compact form (src/lib/markdown.mjs).
+// section, which says "and Try it" only where that section has the form.
+// Drawn from src/data/operations.mjs; the page's Markdown copy and
+// /llms-small.txt use the same compact form (src/lib/markdown.mjs).
+//
+// The listing counts for half in the site's search (data-pagefind-weight): it
+// repeats what each operation's own page says, and a search for an operation
+// should find that page first. The page's title keeps its full weight.
 import { Code } from '@astrojs/starlight/components';
 import { API_BASE, GROUPS, operations } from '../data/operations.mjs';
 import { UI } from '../data/ui.mjs';
@@ -26,6 +30,7 @@ type Op = (typeof operations)[number];
 const shown = (op: Op, path: string) => ((op.kind === 'audio' ? baseOf(op) : '') + path).split(/(?<![:/])(?=[/?])/);
 ---
 
+<div data-pagefind-weight="0.5">
 <p>
   {beforeBase}<code dir="ltr">{API_BASE}</code>{afterBase}
 </p>
@@ -85,8 +90,8 @@ const shown = (op: Op, path: string) => ((op.kind === 'audio' ? baseOf(op) : '')
             )}
             <details>
               <summary>{t.example}</summary>
-              <Code code={exampleRequest(op).code} lang={exampleRequest(op).lang} />
-              <Code code={exampleResponse(op)} lang={responseLang(op)} />
+              <Code code={exampleRequest(op).code} lang={exampleRequest(op).lang} locale={lang} />
+              <Code code={exampleResponse(op)} lang={responseLang(op)} locale={lang} />
             </details>
             {op.errors.length > 0 && (
               <>
@@ -101,13 +106,14 @@ const shown = (op: Op, path: string) => ((op.kind === 'audio' ? baseOf(op) : '')
               </>
             )}
             <p>
-              <a href={link(opHref(op, lang))}>{t.details}</a>
+              <a href={link(opHref(op, lang))}>{op.write ? t.detailsOnly : t.details}</a>
             </p>
           </section>
         ))}
     </>
   ))
 }
+</div>
 
 <script>
   import '../scripts/actions.ts';

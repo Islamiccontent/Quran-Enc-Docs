@@ -238,24 +238,80 @@
   font-size: 0.85rem;
   color: var(--sl-color-orange-high);
 }
+/* An answer the fields no longer ask for (actions.ts): named as the previous
+   request's, with that request, and set back so it is not read as the answer
+   to what the fields say now. */
+.tryit .previous {
+  margin: 1rem 0 0;
+  font-size: 0.85rem;
+  color: var(--sl-color-orange-high);
+}
+.tryit .previous code {
+  font-family: var(--sl-font-mono);
+  font-size: 0.8rem;
+  overflow-wrap: anywhere;
+}
+.tryit .previous + :is(.result, audio) {
+  margin-top: 0.5rem;
+}
+.tryit[data-stale] :is(.result, audio, .note) {
+  opacity: 0.6;
+}
+.tryit[data-stale] pre {
+  border-style: dashed;
+}
+/* What the form has not shown yet stays out of sight: the grid above would
+   otherwise draw an empty answer before the first request. */
+.tryit [hidden] {
+  display: none;
+}
 
-/* The home page's common tasks (Tasks.astro). */
+/* Under an operation's code samples while they follow its "Try it" form
+   (Operation.astro): what they show now, and the way back to the example. */
+.op-samples .follow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.6;
+  color: var(--sl-color-gray-2);
+}
+.op-samples .follow[hidden] {
+  display: none;
+}
+
+/* The home pages (Hero.astro): wider than a page of prose, so the hero holds
+   a request beside the title and the tasks stand two to a row. */
+html[data-has-hero] {
+  --sl-content-width: 60rem;
+}
+
+/* The home page's common tasks (Tasks.astro): two to a row where each keeps
+   room for its request, with the requests on one line across the row. */
 .tasks {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
   gap: 0.75rem;
   margin-block: 1rem;
 }
 .tasks article {
+  display: flex;
+  flex-direction: column;
   padding: 0.9rem 1rem 0.5rem;
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 8px;
+}
+.tasks .urlbar {
+  margin-top: auto;
 }
 .tasks h3 {
   font-size: 1.05rem;
   line-height: 1.4;
 }
 .tasks p {
-  margin-top: 0.15rem;
+  margin-block: 0.15rem 0.5rem;
   font-size: 0.92rem;
   color: var(--sl-color-gray-2);
 }

@@ -17,23 +17,24 @@ interface Props {
 const { op: id, name, compact } = Astro.props;
 const op = opById(id);
 if (!op) throw new Error(`<Sample op="${id}">: no such operation in src/data/operations.mjs`);
+const lang = Astro.locals.starlightRoute.lang === 'ar' ? 'ar' : 'en';
 const extra = name ? op.extras?.[name] : undefined;
 if (name && !extra) throw new Error(`<Sample op="${id}" name="${name}">: the operation has no such extra example`);
 ---
 
 {
   extra ? (
-    <Code code={extra.response} lang="json" />
+    <Code code={extra.response} lang="json" locale={lang} />
   ) : (
     <>
       <Tabs syncKey="lang">
         {samples(op).map((sample) => (
           <TabItem label={sample.label}>
-            <Code code={sample.code} lang={sample.lang} />
+            <Code code={sample.code} lang={sample.lang} locale={lang} />
           </TabItem>
         ))}
       </Tabs>
-      <Code code={compact ? exampleResponse(op) : op.example.response} lang={responseLang(op)} />
+      <Code code={compact ? exampleResponse(op) : op.example.response} lang={responseLang(op)} locale={lang} />
     </>
   )
 }

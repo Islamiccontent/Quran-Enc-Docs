@@ -1,0 +1,13 @@
+{
+  "pagefind.clear_search": "امسح",
+  "pagefind.load_more": "اعرض نتائج أخرى",
+  "pagefind.search_label": "ابحث في هذا الموقع",
+  "pagefind.filters_label": "عوامل التصفية",
+  "pagefind.zero_results": "لا توجد نتائج للبحث عن «[SEARCH_TERM]»",
+  "pagefind.many_results": "نتائج البحث عن «[SEARCH_TERM]»: [COUNT]",
+  "pagefind.one_result": "نتيجة واحدة للبحث عن «[SEARCH_TERM]»",
+  "pagefind.alt_search": "لا توجد نتائج للبحث عن «[SEARCH_TERM]». هذه نتائج البحث عن «[DIFFERENT_TERM]»",
+  "pagefind.search_suggestion": "لا توجد نتائج للبحث عن «[SEARCH_TERM]». جرّب أحد هذه الاقتراحات:",
+  "pagefind.searching": "جارٍ البحث عن «[SEARCH_TERM]»...",
+  "heading.anchorLabel": "رابط القسم «{{title}}»"
+}

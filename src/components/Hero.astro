@@ -1,0 +1,129 @@
+---
+// The home pages' hero, in place of Starlight's: the title, the tagline and
+// the buttons of the page's frontmatter, lower than Starlight draws them, so
+// the page's own content starts on the first screen. Where the page has room
+// for two columns, one real request stands beside them with its answer, from
+// src/data/operations.mjs like every example; its "Try it" opens the
+// request's form on the reference page. A narrow screen shows the text alone:
+// the same request is under "Your first request", further down the page.
+//
+// Starlight's hero image is not drawn: these pages have none.
+import { Code, LinkButton } from '@astrojs/starlight/components';
+import { opById } from '../data/operations.mjs';
+import { baseOf, buildUrl, exampleResponse, responseLang, tryHref } from '../lib/request.mjs';
+import { withBase } from '../plugins/rehype-base-links.mjs';
+import UrlBar from './UrlBar.astro';
+
+// The request the hero shows: the one the page explains under "Your first request".
+const EXAMPLE = 'getAyaTranslation';
+
+const { data } = Astro.locals.starlightRoute.entry;
+const { title = data.title, tagline, actions = [] } = data.hero || {};
+const lang = Astro.locals.starlightRoute.lang === 'ar' ? 'ar' : 'en';
+const op = opById(EXAMPLE);
+const base = baseOf(op);
+---
+
+<div class="hero">
+  <div class="hero-grid">
+    <div class="copy">
+      {/* "_top" is Starlight's id for the page title: the skip link leads to it. */}
+      <h1 id="_top" data-page-title set:html={title} />
+      {tagline && <div class="tagline" set:html={tagline} />}
+      {
+        actions.length > 0 && (
+          <div class="actions">
+            {actions.map(({ attrs: { class: className, ...attrs } = {}, icon, link: href, text, variant }) => (
+              <LinkButton {href} {variant} icon={icon?.name} class:list={[className]} {...attrs}>
+                {text}
+                {icon?.html && <Fragment set:html={icon.html} />}
+              </LinkButton>
+            ))}
+          </div>
+        )
+      }
+    </div>
+    <div class="example" dir="ltr" data-pagefind-ignore>
+      <UrlBar method={op.method} base={base} path={buildUrl(op).slice(base.length)} lang={lang} tryHref={withBase(import.meta.env.BASE_URL, tryHref(op, lang))} />
+      <Code code={exampleResponse(op)} lang={responseLang(op)} wrap locale={lang} />
+    </div>
+  </div>
+</div>
+
+<script>
+  import '../scripts/actions.ts';
+</script>
+
+<style>
+  /* The hero measures itself, not the screen: beside the sidebar a medium
+     screen leaves it no more room than a phone does. */
+  .hero {
+    container-type: inline-size;
+    padding-block: clamp(0.25rem, 2vmin, 1.5rem) 1rem;
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: center;
+    gap: 1.5rem 2.5rem;
+  }
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    text-align: center;
+  }
+  h1 {
+    font-size: clamp(var(--sl-text-3xl), calc(1.1rem + 2vw), 2.75rem);
+    line-height: var(--sl-line-height-headings);
+    font-weight: 600;
+    color: var(--sl-color-white);
+  }
+  .tagline {
+    max-width: 60ch;
+    font-size: clamp(var(--sl-text-base), calc(0.9rem + 0.35vw), var(--sl-text-lg));
+    color: var(--sl-color-gray-2);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 1rem 2rem;
+    margin-top: 0.5rem;
+  }
+  .example {
+    display: none;
+    min-width: 0;
+  }
+  .example :global(.urlbar) {
+    margin-top: 0;
+  }
+  /* The answer a little smaller than the code of the pages: it is there to be
+     looked at, and its long lines then break once, not twice. */
+  .example :global(.expressive-code) {
+    --ec-codeFontSize: 0.78rem;
+  }
+  /* Centred on a phone, as Starlight's hero is; from the start of the line
+     beside the sidebar, like the page under it. */
+  @media (min-width: 50rem) {
+    .copy {
+      align-items: flex-start;
+      text-align: start;
+    }
+    .actions {
+      justify-content: flex-start;
+    }
+  }
+  /* Two columns only where the answer keeps a width at which it is no taller
+     than the text beside it needs. */
+  @container (min-width: 56rem) {
+    .hero-grid {
+      /* The answer gets the wider half: its lines are the long ones. */
+      grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
+    }
+    .example {
+      display: block;
+    }
+  }
+</style>

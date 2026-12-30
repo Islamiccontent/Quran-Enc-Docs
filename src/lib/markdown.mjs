@@ -83,7 +83,7 @@ function compactOperation(op, lang, { details }) {
     params.join('\n'),
     `${t.example}:\n\n${fence(request.lang, request.code)}\n\n${fence(responseLang(op), exampleResponse(op))}`,
     errors.length ? `${errorsTitle(op, lang)}:\n\n${errors.join('\n')}` : '',
-    details ? `[${t.details}](${opHref(op, lang)})` : '',
+    details ? `[${op.write ? t.detailsOnly : t.details}](${opHref(op, lang)})` : '',
   ]
     .filter(Boolean)
     .join('\n\n');

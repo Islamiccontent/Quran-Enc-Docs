@@ -20,7 +20,9 @@ In the docs themselves:
 - Three complete examples: [a translated mushaf](/recipes/mushaf-reader/), [an audio player](/recipes/audio-player/) and [a script that keeps translations in sync](/recipes/sync-translations/).
 - [Limits and caching](/reliability/): limits, cache headers, versions and service status.
 - For assistants: [/llms.txt](/llms.txt) is now a quick reference that stands on its own, [/llms-small.txt](/llms-small.txt) is about 12 KB (62 KB before), every page has a `.md` copy and a **Copy page for AI** button.
-- [/openapi.json](/openapi.json) is now QuranEnc's whole document. The copy without the note endpoint, which the [OpenAPI page](/reference/openapi/) renders, moved to [/openapi-readonly.json](/openapi-readonly.json).
+- [/openapi.json](/openapi.json) is now QuranEnc's whole document. The copy without the note endpoint, which the [OpenAPI page](/reference/openapi/) renders, moved to [/openapi-readonly.json](/openapi-readonly.json). Both now link to these docs in `externalDocs`.
+- A **Try it** form now marks an answer its fields no longer ask for as the previous request's, the code samples beside it follow its fields, and **Copy link to this form** copies a link that reopens the form with its values.
+- The `404` of the sura and aya endpoints is described as it is: the two bytes `""`, an empty JSON string, where these docs said the body was empty. See [Errors](/getting-started/#errors).
 
 ## 2026-11-27
 

@@ -7,6 +7,7 @@ It follows the layout of the HadeethEnc docs (`hadeethenc-api-docs`) and the Isl
 ```
 quranenc-api-docs/
   astro.config.mjs          site config: address and base path, locales, component overrides
+  src/site.mjs              where the docs are published (SITE and BASE, or the defaults in it)
   src/data/operations.mjs   THE SHARED SOURCE: every operation (paths, parameters, example, errors, related),
                             the counts the pages state (FACTS) and the cache headers (CACHE)
   src/data/nav.mjs          the pages in reading order: the sidebar and /llms.txt both read it
@@ -14,10 +15,13 @@ quranenc-api-docs/
   src/data/ui.mjs           the words of the operation blocks and buttons, in both languages
   src/content/docs/         the pages (English, the default locale, at the root)
   src/content/docs/ar/      the same pages in Arabic, same file names
+  src/content/i18n/ar.json  the interface's words Starlight has none of in Arabic (the search dialog)
   src/examples/             the recipes' code: shown on their pages and served at /examples/<file>
   src/components/           Operation, TryIt, UrlBar, Sample, AllEndpoints, Tasks, AudioKeys, SourceFile,
-                            PageActions (in PageTitle and Footer), ScalarReference (the OpenAPI page's client)
-  src/scripts/actions.ts    the browser side: copy buttons, the Try it forms, "Copy page for AI"
+                            Hero (the home pages), PageActions (in PageTitle and Footer),
+                            ScalarReference (the OpenAPI page's client)
+  src/scripts/actions.ts    the browser side: copy buttons, "Copy page for AI", and the Try it forms
+                            (sending, marking a previous answer, the samples that follow the fields, links)
   src/lib/                  request.mjs and url.mjs (one URL builder for the server and the browser),
                             markdown.mjs (a page as Markdown), llms.mjs (the llms files), paths.mjs, json.mjs
   src/pages/                [...slug].md.ts (every page as Markdown), llms*.txt.ts, examples/[file].ts, robots.txt.ts
@@ -58,6 +62,8 @@ Text that only this page says.
 </Operation>
 ```
 
+The code samples follow the **Try it** form: they show the request its fields build, and go back to the example with a button. A sample that says more of the example than its URL names that text in the record (`echo` for what repeats the values, `ofExample` for what is true of the example's answer alone), and the build stops if a sample no longer has it. A form's link (`?try=<operation>&<parameter>=<value>`) reopens it with its values and sends nothing.
+
 The same record gives the **All endpoints** page, the page's Markdown copy, `/llms.txt` and `/llms-small.txt`, so they cannot disagree. Other pieces: `<Sample op="..." compact />` (an example outside the reference), `<Tasks />`, `<AudioKeys />`, `<SourceFile name="..." />`, and `{FACTS.languages}` / `{CACHE.cdn}` for a count or a header.
 
 Keep examples real: fetch them from the API and trim (`"..."` ends a trimmed string or array, a `"...": "..."` field marks an object shown in part), rather than invent fields. Quranic text and translations are quoted exactly as the API returns them: paste the Arabic from the answer and do not retype it, because the order of its marks matters and the check compares it character for character.
@@ -70,7 +76,7 @@ npm run check:site     # the build in dist/, no network
 npm run check:api      # the docs against the live API
 ```
 
-- **`check:site`**: every internal link and `#anchor` in both languages; the English and Arabic pages side by side (same pages, operations, tables, code blocks); every operation on its page and on All endpoints, whose index lists every form of every request with its method and its copy button; a Markdown copy for every page with nothing left of its components; `/llms.txt` at most 8 KB and `/llms-small.txt` between 10 and 15 KB, each naming every request; the two OpenAPI files; a count written by hand (frontmatter, the social cards) against `FACTS`. The deploy workflow runs it: a build that fails is not published.
+- **`check:site`**: every internal link, `#anchor` and `?try=` form in both languages; the English and Arabic pages side by side (same pages, operations, tables, code blocks), and the Arabic ones with their search dialog and copy buttons in Arabic; every operation on its page with what its **Try it** form needs, and on All endpoints, whose index lists every form of every request with its method and its copy button; a Markdown copy for every page with nothing left of its components; `/llms.txt` at most 8 KB and `/llms-small.txt` between 10 and 15 KB, each naming every request; the two OpenAPI files; a count written by hand (frontmatter, the social cards) against `FACTS`. The deploy workflow runs it: a build that fails is not published.
 - **`check:api`**: QuranEnc's OpenAPI document against the records (operations, paths, parameters, required, status codes); every example against the live answer, field for field; every documented error and edge case; `FACTS`, the translations with audio and the `Cache-Control` headers; every QuranEnc address in the pages and the recipes. It only reads: the note endpoint is never called, and files are asked for with `HEAD`. `.github/workflows/check.yml` runs it every Monday. A "note" in its output is an example that fell behind a newer version of a translation.
 
 ## The OpenAPI documents
@@ -79,6 +85,8 @@ QuranEnc publishes its own spec at `https://quranenc.com/openapi.json`. `npm run
 
 - `public/openapi.json`: the whole document.
 - `public/openapi-readonly.json`: without `POST /translations/note`, for the OpenAPI page's client. A note reaches human reviewers, so the docs offer no button to send one.
+
+Both copies get one field that QuranEnc's document does not have: `externalDocs`, the address of these docs (`src/site.mjs`), so a tool that reads a copy finds them. If QuranEnc's document comes to name its own, the script keeps that one.
 
 ## What the build produces
 
@@ -117,7 +125,7 @@ To serve the docs from `docs.quranenc.com`, nothing in the code changes:
 1. **DNS**, at the domain's registrar: a `CNAME` record, `docs` -> `islamiccontent.github.io`.
 2. **GitHub**, Settings > Pages > Custom domain: `docs.quranenc.com`, then **Enforce HTTPS** once the certificate is issued.
 3. **GitHub**, Settings > Secrets and variables > Actions > Variables: `SITE` = `https://docs.quranenc.com` and `BASE` = `/`.
-4. Run the deploy workflow again. Canonical links, the sitemap, `robots.txt`, the llms files and every Markdown link then carry the new address.
+4. Run the deploy workflow again. Canonical links, the sitemap, `robots.txt`, the llms files, the OpenAPI files and every Markdown link then carry the new address.
 5. The social cards print the site's address: change `url` in `scripts/og-cards.json`, run `node scripts/og-cards.mjs . scripts/og-cards.json` and commit the two images.
 
 GitHub Pages redirects the old `islamiccontent.github.io/Quran-Enc-Docs/...` addresses to the domain by itself. To try the build locally: `SITE=https://docs.quranenc.com BASE=/ npm run build`. On Windows use PowerShell, `$env:SITE='https://docs.quranenc.com'; $env:BASE='/'; npm run build`, because Git Bash turns `BASE=/` into a folder path.

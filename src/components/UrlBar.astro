@@ -2,7 +2,8 @@
 // One request line: method badge, address, copy button. The base URL is
 // dimmed so the path stands out, and a long address breaks at its slashes.
 // `tryTarget` adds the button that opens the operation's "Try it" form (the
-// id of its panel).
+// id of its panel); `tryHref`, away from that form, a link that opens it on
+// its page.
 import { UI } from '../data/ui.mjs';
 
 interface Props {
@@ -11,8 +12,9 @@ interface Props {
   path: string;
   lang: 'en' | 'ar';
   tryTarget?: string;
+  tryHref?: string;
 }
-const { method, base, path, lang, tryTarget } = Astro.props;
+const { method, base, path, lang, tryTarget, tryHref } = Astro.props;
 const t = UI[lang];
 // The path in pieces that each start at a "/" or a "?": where a line may break.
 const pieces = path.split(/(?=[/?])/);
@@ -27,6 +29,13 @@ const pieces = path.split(/(?=[/?])/);
       <button type="button" class="act primary" data-try={tryTarget} aria-expanded="false" aria-controls={tryTarget}>
         {t.tryIt}
       </button>
+    )
+  }
+  {
+    tryHref && (
+      <a class="act primary" href={tryHref}>
+        {t.tryIt}
+      </a>
     )
   }
 </div>

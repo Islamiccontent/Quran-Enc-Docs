@@ -6,7 +6,7 @@ tableOfContents: false
 
 توثيق الواجهة وفق معيار OpenAPI 3.1، مع إمكانية تجربة طلبات القراءة مباشرة من هذه الصفحة. يتوفر التوثيق في ملفين، لأدوات تجربة الطلبات ومولّدات الكود:
 
-- [/openapi.json](/openapi.json): الوثيقة الرسمية من QuranEnc (`https://quranenc.com/openapi.json`) وفيها كل المسارات، وتُنسخ عند كل بناء للتوثيق.
+- [/openapi.json](/openapi.json): الوثيقة الرسمية من QuranEnc (`https://quranenc.com/openapi.json`) وفيها كل المسارات، وتُنسخ عند كل بناء للتوثيق. وتضيف النسخة حقلًا واحدًا هو `externalDocs`، وفيه رابط هذا التوثيق.
 - [/openapi-readonly.json](/openapi-readonly.json): الوثيقة نفسها دون `POST /translations/note`، وهي التي تعرضها هذه الصفحة. تصل الملاحظة إلى مراجعين من البشر، لذلك لا يوجد لها زر إرسال هنا. انظر [الملاحظات](/ar/reference/notes/).
 
 اختر المسار، وأدخل المعاملات المطلوبة، ثم اضغط **Send**. يُرسل الطلب مباشرة إلى `https://quranenc.com/api/v1`. وفي صفحة كل مسار نموذج **جرّب الطلب** أيضًا.

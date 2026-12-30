@@ -43,7 +43,7 @@ The aya endpoints return `id`, `sura` and `aya` as **strings** (`"sura": "2"`); 
 
 | Status | When | Body |
 |---|---|---|
-| `404` | Unknown translation key, sura outside 1 to 114, or aya past the end of the sura. | Empty (`""`). |
+| `404` | Unknown translation key, sura outside 1 to 114, or aya past the end of the sura. | `""`: an empty JSON string (two bytes), not an object. |
 | `400` | `/translations/updates` with an unknown or missing `key`. | `{"error":"Invalid translation id"}` |
 | `400` | `/translations/sowar_names` with a language that has no sura names. | `{"error":"Invalid locale"}` |
 

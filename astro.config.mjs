@@ -9,15 +9,12 @@
 // Published on GitHub Pages as a project site, under a base path. Pages link
 // to each other as `/reference/...`; rehype-base-links and routeData.ts add
 // the base at build. For a custom domain at its root, set SITE and BASE=/ (or
-// change the defaults below); nothing else needs to change.
+// change the defaults in src/site.mjs); nothing else needs to change.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { sidebar } from './src/data/nav.mjs';
 import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
-
-const site = process.env.SITE || 'https://islamiccontent.github.io';
-const base = process.env.BASE || '/Quran-Enc-Docs';
-const docsUrl = site + base.replace(/\/$/, '');
+import { base, docsUrl, site } from './src/site.mjs';
 
 export default defineConfig({
   site,
@@ -53,6 +50,8 @@ export default defineConfig({
         // end of every page.
         PageTitle: './src/components/PageTitle.astro',
         Footer: './src/components/Footer.astro',
+        // The home pages' hero: lower, with a real request and its answer beside the title.
+        Hero: './src/components/Hero.astro',
       },
       // Base path on the hero buttons, home-page titles, social cards and
       // JSON-LD (see src/routeData.ts and src/seo.ts).

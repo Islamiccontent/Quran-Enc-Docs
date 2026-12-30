@@ -302,6 +302,8 @@ await Promise.all(
           const [live, doc] = [parse(answer.text), parse(error.body)];
           const same = live.ok && doc.ok ? JSON.stringify(live.value) === JSON.stringify(doc.value) : answer.text.trim() === error.body;
           check(same, `${where} answered ${answer.text.trim().slice(0, 120) || '(nothing)'}, the docs say ${error.body}`);
+          // The docs give the 404's body to the byte: `""`, two bytes.
+          if (error.body === '""') check(answer.text === '""', `${where} answered ${JSON.stringify(answer.text)} (${Buffer.byteLength(answer.text)} bytes), the docs say the two bytes ""`);
         }
         if (error.sameAs) {
           const other = await ask(buildUrl(op, error.sameAs));

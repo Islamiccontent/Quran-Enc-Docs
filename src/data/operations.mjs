@@ -70,9 +70,11 @@ const KEY = {
   ar: 'قيمة `key` من [`/translations/list`](/ar/reference/translations/#قائمة-الترجمات).',
 };
 const SURA = { en: '1 to 114.', ar: 'من 1 إلى 114.' };
+// What a 404 answers with is not nothing: the two bytes `""`, shown beside
+// the error like every body. This says what to make of them.
 const EMPTY_404 = {
-  en: 'The body is empty: check the status before you parse JSON.',
-  ar: 'الاستجابة فارغة، فتحقق من الرمز قبل تحليل JSON.',
+  en: 'That body is an empty JSON string (two bytes), not an object: check the status before you read it.',
+  ar: 'هذه الاستجابة نص JSON فارغ (بايتان)، وليست كائنًا. تحقق من الرمز قبل قراءة الحقول.',
 };
 
 /**
@@ -91,6 +93,15 @@ const EMPTY_404 = {
  * `extras` are further real responses the pages show with <Sample>: `values`
  * is the request, `pick` the part of the answer shown (a key of the answer,
  * then the `key` of one item in that list).
+ *
+ * The code samples follow the "Try it" form: the request's URL in them
+ * changes with the fields. Two optional lists name what else in the samples
+ * belongs to the example's values:
+ *   `echo`       text built from the values, such as the arguments of a call:
+ *                `{name}` is the value as a literal (`"english_rwwad"`, `2`);
+ *   `ofExample`  text that is true of the example's answer only (a result in
+ *                a comment): left out while the form asks for something else.
+ * Operation.astro stops the build when a sample no longer has that text.
  */
 
 export const operations = [
@@ -640,6 +651,7 @@ export const operations = [
       js: 'console.log(data["112"]); // "Al Ikhlâs"',
       python: 'print(data["112"])  # Al Ikhlâs',
     },
+    ofExample: [' // "Al Ikhlâs"', '  # Al Ikhlâs'],
     returns: 'an object keyed `"1"` to `"114"`, `{"1":"Al-Fātihah",...}`',
     errors: [
       {
@@ -707,6 +719,7 @@ Content-Type: audio/mpeg
 Accept-Ranges: bytes
 Cache-Control: public, max-age=2592000`,
     },
+    echo: ['({translation_key}, {sura}, {aya})'],
     samples: [
       {
         label: 'JavaScript',
