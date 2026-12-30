@@ -30,6 +30,7 @@ const shown = (op: Op, path: string) => ((op.kind === 'audio' ? baseOf(op) : '')
   {beforeBase}<code dir="ltr">{API_BASE}</code>{afterBase}
 </p>
 
+<div class="all-index-wrap">
 <table class="all-index">
   <thead>
     <tr>
@@ -58,6 +59,7 @@ const shown = (op: Op, path: string) => ((op.kind === 'audio' ? baseOf(op) : '')
     }
   </tbody>
 </table>
+</div>
 
 {
   GROUPS.map((group) => (

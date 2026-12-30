@@ -176,6 +176,9 @@ for (const lang of ['en', 'ar']) {
   // The index at the top of "All endpoints": every form of every request, each
   // with the button that copies its address and a badge of its method.
   const index = entities(everything?.html.match(/<table class="all-index"[\s\S]*?<\/table>/)?.[0] ?? '');
+  // The index puts each request above what it returns where it has little room.
+  // It measures the element around it, so without that element it never does.
+  check(/<div class="all-index-wrap"[^>]*>\s*<table class="all-index"/.test(everything?.html ?? ''), `/${prefix}reference/all: the index is not inside .all-index-wrap, so it cannot stack on a narrow screen`);
   for (const method of new Set(operations.map((op) => op.method))) {
     const requests = operations.filter((op) => op.method === method).flatMap(displayPaths).length;
     const badges = count(index, new RegExp(`class="method ${method.toLowerCase()}"`, 'g'));

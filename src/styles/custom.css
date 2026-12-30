@@ -305,8 +305,14 @@
   padding: 0.05rem 0.6rem;
   font-size: 0.75rem;
 }
-/* On a phone each request sits above what it returns. */
-@media (max-width: 40rem) {
+/* Where the index has little room, each request sits above what it returns.
+   It measures its own width, not the screen's: beside the sidebar a medium
+   screen leaves it as little room as a phone does. Under 40rem the request
+   column no longer holds "/translations/list/{language}" on one line. */
+.all-index-wrap {
+  container-type: inline-size;
+}
+@container (max-width: 40rem) {
   .sl-markdown-content table.all-index,
   .sl-markdown-content table.all-index :is(tbody, tr, td) {
     display: block;
