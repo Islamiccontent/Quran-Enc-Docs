@@ -1,0 +1,23 @@
+---
+title: "Sura names"
+description: "The names of the 114 suras in 82 languages, and the list of those languages."
+---
+
+import Operation from '../../../components/Operation.astro';
+import { FACTS } from '../../../data/operations.mjs';
+
+The names of the 114 suras in {FACTS.suraNameLanguages} languages. Sura names exist in more languages than translations do.
+
+## Languages with sura names
+
+<Operation id="listSuraNameLocales" />
+
+## The names in one language
+
+<Operation id="getSuraNames">
+
+With `iso_code=ar`, the names in Arabic: `"1": "الفاتحة"`, `"2": "البقرة"`, `"3": "آل عمران"`.
+
+The keys are strings: read sura 2 as `names["2"]`, or `names[String(sura)]`.
+
+</Operation>

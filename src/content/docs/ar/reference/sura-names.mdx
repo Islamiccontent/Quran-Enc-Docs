@@ -1,0 +1,23 @@
+---
+title: "أسماء السور"
+description: "أسماء سور القرآن الكريم (114 سورة) بـ82 لغة، وقائمة هذه اللغات."
+---
+
+import Operation from '../../../../components/Operation.astro';
+import { FACTS } from '../../../../data/operations.mjs';
+
+أسماء سور القرآن الكريم (114 سورة) بـ{FACTS.suraNameLanguages} لغة. لغات أسماء السور أكثر من لغات الترجمات.
+
+## اللغات المتاحة لأسماء السور
+
+<Operation id="listSuraNameLocales" />
+
+## أسماء السور بلغة محددة
+
+<Operation id="getSuraNames">
+
+مع `iso_code=ar` تأتي الأسماء بالعربية: `"1": "الفاتحة"`، `"2": "البقرة"`، `"3": "آل عمران"`.
+
+المفاتيح نصوص: اقرأ اسم السورة الثانية بـ`names["2"]` أو `names[String(sura)]`.
+
+</Operation>

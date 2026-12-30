@@ -1,0 +1,15 @@
+---
+// The keys of the translations that have audio, from src/data/operations.mjs
+// (scripts/check-api.mjs compares the list with `audio_path` in the live API).
+import { AUDIO_KEYS } from '../data/operations.mjs';
+---
+
+<ul class="keys" dir="ltr">
+  {
+    AUDIO_KEYS.map((key) => (
+      <li>
+        <code>{key}</code>
+      </li>
+    ))
+  }
+</ul>

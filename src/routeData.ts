@@ -1,19 +1,29 @@
 /// <reference types="@astrojs/starlight/locals" />
 // Per-page additions to what Starlight renders, for search engines (SEO) and
-// AI assistants (GEO). The site's own facts live in seo.ts; this file is the
-// same in the HadeethEnc and QuranEnc docs.
+// AI assistants (GEO). The site's own facts live in seo.ts.
 //
 // - Hero buttons: their frontmatter links get the base path (as
 //   rehype-base-links does for links in the pages).
-// - <title> of the home pages: a descriptive title instead of the site title
-//   twice.
+// - <title>: a descriptive title on the home pages instead of the site title
+//   twice, and on the other pages what the page is about (seo.ts `titles`);
+//   the heading on the page keeps its short form.
+// - The page's Markdown copy, as <link rel="alternate" type="text/markdown">.
 // - Social card: og:image / twitter:image per language, og:locale in full.
 // - JSON-LD: the publisher and the site on every page, the API on the home
-//   pages, an article with its breadcrumb trail on the others, and FAQPage on
+//   pages, an article with its breadcrumb trail on the others (APIReference
+//   for the reference, with the recipe's code on the recipes), and FAQPage on
 //   the FAQ, built from its "###" questions.
 import { defineRouteMiddleware } from '@astrojs/starlight/route-data';
+import { englishSlug, mdPath } from './lib/paths.mjs';
 import { withBase } from './plugins/rehype-base-links.mjs';
 import { SEO } from './seo';
+
+// The file each recipe page shows (src/examples), for its JSON-LD.
+const RECIPE_FILES: Record<string, { file: string; language: string }> = {
+  'recipes/mushaf-reader': { file: 'mushaf-reader.html', language: 'HTML' },
+  'recipes/audio-player': { file: 'audio-player.html', language: 'HTML' },
+  'recipes/sync-translations': { file: 'sync-translations.mjs', language: 'JavaScript' },
+};
 
 type Lang = 'en' | 'ar';
 const LOCALE: Record<Lang, string> = { en: 'en_US', ar: 'ar_SA' };
@@ -58,11 +68,25 @@ export const onRequest = defineRouteMiddleware((context) => {
   const actions = entry.data.hero?.actions;
   if (actions) for (const action of actions) action.link = withBase(base, action.link);
 
-  // Home page <title>.
+  // <title>, and the title of the social card.
   const isHome = route.id === '' || route.id === 'ar' || Boolean(entry.data.hero);
-  if (isHome) {
-    const title = head.find((h) => h.tag === 'title');
-    if (title) title.content = SEO.homeTitle[lang];
+  const slug = englishSlug(route.id);
+  const longTitle = isHome ? SEO.homeTitle[lang] : SEO.titles[slug]?.[lang];
+  if (longTitle) {
+    const titleTag = head.find((h) => h.tag === 'title');
+    if (titleTag) titleTag.content = isHome ? longTitle : `${longTitle} | ${SEO.siteName[lang]}`;
+    for (const h of head) {
+      if (h.tag === 'meta' && (h.attrs?.property === 'og:title' || h.attrs?.name === 'twitter:title')) h.attrs.content = longTitle;
+    }
+  }
+
+  // The page as Markdown (src/pages/[...slug].md.ts), for assistants and agents.
+  const isPage = route.id !== '404' && route.id !== 'ar/404';
+  if (isPage) {
+    head.push({
+      tag: 'link',
+      attrs: { rel: 'alternate', type: 'text/markdown', title: 'Markdown', href: `${origin}${base}/${mdPath(route.id)}` },
+    });
   }
 
   // Social card and full locale.
@@ -134,10 +158,12 @@ export const onRequest = defineRouteMiddleware((context) => {
 
     const isFaq = route.id === 'faq' || route.id === 'ar/faq';
     const faq = isFaq && typeof entry.body === 'string' ? faqEntries(entry.body) : [];
+    const isReference = slug.startsWith('reference/');
+    const recipe = RECIPE_FILES[slug];
     graph.push({
-      '@type': faq.length ? 'FAQPage' : 'TechArticle',
+      '@type': faq.length ? 'FAQPage' : isReference ? 'APIReference' : 'TechArticle',
       '@id': `${pageUrl}#page`,
-      headline: title,
+      headline: longTitle ?? title,
       name: title,
       description,
       url: pageUrl,
@@ -146,6 +172,18 @@ export const onRequest = defineRouteMiddleware((context) => {
       publisher: { '@id': orgId },
       about: { '@id': `${SEO.api.url}#api`, '@type': 'WebAPI', name: SEO.api.name, url: SEO.api.url },
       image,
+      ...(isPage ? { encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: `${origin}${base}/${mdPath(route.id)}` } } : {}),
+      ...(recipe
+        ? {
+            hasPart: {
+              '@type': 'SoftwareSourceCode',
+              name: recipe.file,
+              programmingLanguage: recipe.language,
+              codeRepository: SEO.repository,
+              url: `${origin}${base}/examples/${recipe.file}`,
+            },
+          }
+        : {}),
       ...(modified ? { dateModified: modified } : {}),
       ...(faq.length
         ? {

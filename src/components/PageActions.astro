@@ -1,0 +1,31 @@
+---
+// Two actions for readers who work with an AI assistant: copy the page as
+// Markdown, or open that Markdown. Both use the page's `.md` copy
+// (src/pages/[...slug].md.ts). Shown under the page title and again at the
+// end of the page (PageTitle.astro, Footer.astro).
+import { UI } from '../data/ui.mjs';
+import { mdPath } from '../lib/paths.mjs';
+
+const route = Astro.locals.starlightRoute;
+const t = UI[route.lang === 'ar' ? 'ar' : 'en'];
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// The "not found" page has no Markdown copy.
+const markdown = route.entry.id === '404' ? undefined : `${base}/${mdPath(route.id)}`;
+---
+
+{
+  markdown && (
+    <div class="page-actions not-content">
+      <button type="button" class="act" data-copy-page={markdown}>
+        {t.copyPage}
+      </button>
+      <a class="act" href={markdown}>
+        {t.viewMarkdown}
+      </a>
+    </div>
+  )
+}
+
+<script>
+  import '../scripts/actions.ts';
+</script>

@@ -1,0 +1,37 @@
+---
+// The home page's common tasks (src/data/tasks.mjs): what a developer came to
+// do, the one request that does it with a copy button, and a link to the
+// section that explains it.
+import { opById } from '../data/operations.mjs';
+import { TASKS } from '../data/tasks.mjs';
+import { UI } from '../data/ui.mjs';
+import { inlineHtml } from '../lib/inline.mjs';
+import { baseOf, buildUrl, taskHref } from '../lib/request.mjs';
+import { withBase } from '../plugins/rehype-base-links.mjs';
+import UrlBar from './UrlBar.astro';
+
+const lang = Astro.locals.starlightRoute.lang === 'ar' ? 'ar' : 'en';
+const tasks = TASKS.map((task) => {
+  const op = opById(task.op);
+  const base = baseOf(op);
+  return { ...task, op, base, path: buildUrl(op, task.values).slice(base.length), href: withBase(import.meta.env.BASE_URL, taskHref(task, lang)) };
+});
+---
+
+<div class="tasks not-content">
+  {
+    tasks.map((task) => (
+      <article>
+        <h3>
+          <a href={task.href}>{task.title[lang]}</a>
+        </h3>
+        <p set:html={inlineHtml(task.text[lang])} />
+        <UrlBar method={task.op.method} base={task.base} path={task.path} lang={lang} />
+      </article>
+    ))
+  }
+</div>
+
+<script>
+  import '../scripts/actions.ts';
+</script>

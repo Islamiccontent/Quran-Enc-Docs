@@ -1,0 +1,79 @@
+---
+// The "Try it" form of one operation: a field per parameter, filled with the
+// documented example, the URL they build, and the live answer. For the audio
+// files it plays the file instead. The form only writes markup;
+// src/scripts/actions.ts builds the URL (with the same code as the docs,
+// src/lib/url.mjs) and sends the request from the reader's browser.
+import { UI } from '../data/ui.mjs';
+import { buildUrl, requestOf } from '../lib/request.mjs';
+
+interface Props {
+  op: any;
+  lang: 'en' | 'ar';
+  id: string;
+}
+const { op, lang, id } = Astro.props;
+const t = UI[lang];
+const isAudio = op.kind === 'audio';
+const example = (name: string) => String(op.example.values[name] ?? '');
+---
+
+<div class="tryit not-content" id={id} hidden data-kind={isAudio ? 'audio' : 'json'} data-request={JSON.stringify(requestOf(op))}>
+  <form>
+    <div class="fields">
+      {
+        op.params.map((p: any) => (
+          <label>
+            <span>
+              <code dir="ltr">{p.name}</code>
+              <small>{p.required ? t.required : t.optional}</small>
+            </span>
+            {p.options ? (
+              <select name={p.name} dir="ltr">
+                {p.options.map((option: string) => (
+                  <option value={option} selected={option === example(p.name)}>
+                    {option === '' ? t.none : option}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                name={p.name}
+                value={example(p.name)}
+                required={p.required}
+                dir="ltr"
+                autocomplete="off"
+                spellcheck="false"
+                inputmode={typeof p.example === 'number' ? 'numeric' : undefined}
+                data-suggest={p.suggest}
+                list={p.suggest && `suggest-${p.suggest}`}
+              />
+            )}
+          </label>
+        ))
+      }
+    </div>
+    <code class="built" dir="ltr" data-url>{buildUrl(op)}</code>
+    <div class="buttons">
+      <button type="submit" class="act primary">{isAudio ? t.play : t.send}</button>
+      <button type="button" class="act" data-copy-url>{t.copyUrl}</button>
+    </div>
+  </form>
+  {
+    isAudio ? (
+      <audio controls preload="none" data-player hidden />
+    ) : (
+      <div class="result" data-result hidden>
+        <p class="status" aria-live="polite">
+          <strong data-status />
+          <span data-meta />
+        </p>
+        <pre data-body dir="ltr" tabindex="0" />
+        <button type="button" class="act" data-copy-response>
+          {t.copyResponse}
+        </button>
+      </div>
+    )
+  }
+  <p class="note" data-note hidden></p>
+</div>

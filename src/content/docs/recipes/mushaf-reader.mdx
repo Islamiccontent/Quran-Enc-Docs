@@ -1,0 +1,34 @@
+---
+title: "A translated mushaf"
+description: "A reader in one HTML file: pick a translation and a sura, and read each aya with its Arabic text, its translation and its footnotes."
+---
+
+import SourceFile from '../../../components/SourceFile.astro';
+
+A reader in one HTML file, with no build step and no library: pick a translation and a sura, and read each aya with its Arabic text, its translation and its footnotes. Open it, read the code under it, and take what you need.
+
+<SourceFile name="mushaf-reader.html" />
+
+## The requests it makes
+
+| When | Request | What for |
+|---|---|---|
+| Once, at the start | [`/translations/list`](/reference/translations/#all-translations) | The translations to choose from, each with its `key`, `title`, `direction`, `language_iso_code` and `version`. |
+| Once, at the start | [`/translations/sowar_locales`](/reference/sura-names/#languages-with-sura-names) | Whether the translation's language has sura names. |
+| Once per language | [`/translations/sowar_names`](/reference/sura-names/#the-names-in-one-language) | The names of the 114 suras. |
+| At each change | [`/translation/sura/...`](/reference/ayat/#a-whole-sura) | The ayat of the sura. |
+
+## What to notice
+
+- **Keys come from the list.** The page shows the titles and keeps the `key` of the one chosen. Only the translation it opens with, `english_saheeh`, is written in the code.
+- **The text is set as text.** `textContent` and `append()` put the translation on the page as characters, so nothing from the API is read as HTML.
+- **The translation is shown as published.** Footnote markers such as `[2]` are only raised with `<sup>`; the words are not touched. The footnotes come under the aya, one line each.
+- **Direction and language follow the translation.** `direction` and `language_iso_code` go on the text, so a Persian or an Urdu translation reads from the right.
+- **The translation is named.** The footer gives its `title` and its `version` and links to the sura on QuranEnc.com, as the [terms of use](/terms/#credit) ask.
+- **A sura is one request.** Nothing here calls the aya endpoint in a loop.
+
+## Going further
+
+- **The Arabic font.** `arabic_text` is in Uthmanic Hafs script. Add the Hafs font as [Getting started](/getting-started/#displaying-the-arabic-text) shows; without it the browser uses its own Arabic font and may miss some marks.
+- **Working offline.** An app that has to work without a connection downloads the translation once and keeps it current: see [Keeping translations in sync](/recipes/sync-translations/).
+- **Listening.** For the translations that have audio, see [An audio player](/recipes/audio-player/).

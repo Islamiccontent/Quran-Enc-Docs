@@ -1,6 +1,13 @@
-# Builds the docs and publishes them to GitHub Pages on every push to main.
-# The repository's Pages source must be "GitHub Actions"
+# Builds the docs, checks the build and publishes it to GitHub Pages on every
+# push to main. The repository's Pages source must be "GitHub Actions"
 # (Settings > Pages > Build and deployment > Source).
+#
+# The site's address comes from two repository variables (Settings > Secrets
+# and variables > Actions > Variables). Without them the build uses the
+# defaults of astro.config.mjs, the github.io project site. For a custom
+# domain at its root:
+#   SITE = https://docs.quranenc.com
+#   BASE = /
 name: Deploy to GitHub Pages
 
 on:
@@ -32,6 +39,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+        env:
+          SITE: ${{ vars.SITE }}
+          BASE: ${{ vars.BASE }}
+      # Links, anchors, both languages, Markdown copies, llms sizes: a build
+      # that fails this is not published.
+      - run: npm run check:site
+        env:
+          SITE: ${{ vars.SITE }}
+          BASE: ${{ vars.BASE }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

@@ -1,0 +1,33 @@
+---
+title: "An audio player"
+description: "A player in one HTML file: pick a translation that has audio and a sura, and listen to it aya by aya while the text follows."
+---
+
+import SourceFile from '../../../components/SourceFile.astro';
+
+A player in one HTML file: pick one of the translations that have audio and a sura, then listen to it aya by aya while the text follows. Press an aya to start from it.
+
+<SourceFile name="audio-player.html" />
+
+## The requests it makes
+
+| When | Request | What for |
+|---|---|---|
+| Once, at the start | [`/translations/list`](/reference/translations/#all-translations) | The translations that have audio: those whose `audio_path` is not `null`. |
+| Once, at the start | [`/translations/sowar_names`](/reference/sura-names/#the-names-in-one-language) | The names of the suras, in English. |
+| At each change | [`/translation/sura/...`](/reference/ayat/#a-whole-sura) | The text of the ayat, and how many there are. |
+| For each aya | [The audio file](/reference/audio/) | The recording of the aya. |
+
+## What to notice
+
+- **`audio_path` says who has audio.** The page keeps the translations where it is not `null` and builds each file's address from it, so no host name is written in the code.
+- **Three digits each.** Sura 2, aya 255 is `002255.mp3`: `String(number).padStart(3, "0")`.
+- **One file per aya.** When a file ends, the `ended` event starts the next one, until the last aya of the sura.
+- **A missing file is not a `404`.** The server redirects to an HTML page, which the player cannot play; the `error` event says so. See [Missing files](/reference/audio/#missing-files).
+- **Playing starts with a click.** Browsers refuse to start audio by themselves, so the first file plays when the reader presses an aya.
+- **It is the translation read aloud,** not a recitation of the Arabic.
+
+## Going further
+
+- **Reading while listening.** [A translated mushaf](/recipes/mushaf-reader/) shows the Arabic text and the footnotes with each aya.
+- **Other audio terms.** The [terms of use](/terms/#audio-files) say what you may do with the recordings.

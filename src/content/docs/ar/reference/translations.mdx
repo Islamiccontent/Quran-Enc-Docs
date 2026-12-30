@@ -1,0 +1,80 @@
+---
+title: "الترجمات"
+description: "اعرض الترجمات وصفّها حسب اللغة، وتحقق من إصداراتها. واعرف اللغات ورموز ISO واللغات المتاحة لعناوين القائمة."
+---
+
+import Operation from '../../../../components/Operation.astro';
+import Sample from '../../../../components/Sample.astro';
+import { FACTS } from '../../../../data/operations.mjs';
+
+اعرض الترجمات وصفّها حسب اللغة، وتحقق من إصداراتها. تأخذ كل المسارات الأخرى قيمة `key` للترجمة من هنا.
+
+## قائمة الترجمات
+
+<Operation id="listTranslations">
+
+ترجمة واحدة بكل حقولها، من `/translations/list/en`:
+
+<Sample op="listTranslations" name="item" />
+
+| الحقل | المعنى |
+|---|---|
+| `key` | معرّف الترجمة، لمسارات الآيات والملفات الصوتية والإصدارات. |
+| `direction` | اتجاه الكتابة: `ltr` أو `rtl`. |
+| `language_iso_code` | لغة الترجمة. |
+| `version` | رقم الإصدار الحالي. |
+| `last_update` | تاريخ نشر هذا الإصدار، بالثواني بتوقيت Unix. |
+| `title`، `description` | بلغة `localization`. |
+| `file` | الاسم الأساسي لملفات التنزيل. |
+| `audio_path` | رابط مجلد الملفات الصوتية للترجمة، وتكون قيمته `null` إذا لم يكن لها تسجيل. انظر [الملفات الصوتية](/ar/reference/audio/). |
+
+يغيّر `localization` الحقلين `title` و`description` فقط. مع `?localization=ar` يصبح عنوان `spanish_garcia`: `الترجمة الإسبانية (أمريكا اللاتينية) - عيسى غارسيا`.
+
+</Operation>
+
+### تنزيل الترجمة
+
+يحتوي كل عنصر على روابط لتنزيل الترجمة كاملة بعدة صيغ. تكون قيمة الحقل `null` إذا لم تتوفر الصيغة لهذه الترجمة. كل الترجمات ({FACTS.translations} ترجمة) متاحة بصيغتي SQLite وCSV، و{FACTS.withXml} منها بصيغة XML، و{FACTS.withExcel} بصيغة Excel، و{FACTS.withEpub} بصيغة EPUB، و{FACTS.withPdf} بصيغة PDF.
+
+| الحقول | الصيغة |
+|---|---|
+| `database_url`، `database_uncompressed_url` | SQLite، مضغوطًا وغير مضغوط. |
+| `csv_url`، `csv_size` | CSV. |
+| `xml_url`، `xml_size` | XML. |
+| `excel_url`، `excel_size` | Excel. |
+| `epub_url`، `epub_size` | EPUB. |
+| `pdf_url`، `pdf_pure_url`، `pdf_mobile_url` (ولكل منها `_size`، و`_cover` وهي صورة الغلاف) | حتى ثلاث نسخ PDF (`english_rwwad.pdf` و`.pure.pdf` و`.mobile.pdf`). لا توضح الواجهة الفرق بينها، فافتحها لتختار. |
+
+الأحجام بالبايت. إذا كان تطبيقك يعمل دون اتصال أو يقرأ الترجمة كاملة، فنزّل الملف وتحقق من [`/translations/updates`](#إصدار-ترجمة-واحدة) من وقت لآخر، بدل استدعاء مسار الآية لكل آية. وتجد في [مزامنة الترجمات](/ar/recipes/sync-translations/) برنامجًا صغيرًا يفعل ذلك.
+
+## اللغات التي لها ترجمة
+
+<Operation id="listTranslationLanguages" />
+
+## رموز ISO
+
+<Operation id="listIsoCodes">
+
+الأسماء إنجليزية بأحرف صغيرة (`azeri`، `ankobambara`) وليست مُعدّة للعرض. اعرض `title` الترجمة، أو أسماء اللغات الخاصة بتطبيقك.
+
+</Operation>
+
+## لغات العناوين
+
+<Operation id="listLocales" />
+
+## إصدار ترجمة واحدة
+
+<Operation id="getTranslationUpdate">
+
+قارن `version` أو `last_update` بالنسخة التي لديك. تمر الاستجابة بذاكرة تخزين مؤقت، فقد يتأخر ظهور الإصدار الجديد فيها. انظر [الحدود والتخزين المؤقت](/ar/reliability/#التخزين-المؤقت).
+
+</Operation>
+
+## الإصدارات منذ تاريخ محدد
+
+<Operation id="listTranslationVersions">
+
+إذا كان تطبيقك يحفظ عدة ترجمات، فيكفيه طلب واحد لمعرفة ما يحتاج إلى إعادة تنزيل. الاستجابة مصفوفة مباشرة، وليست داخل كائن كما في المسارات الأخرى.
+
+</Operation>

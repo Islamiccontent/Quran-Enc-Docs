@@ -3,8 +3,8 @@
 // Same layout as the HadeethEnc docs (hadeethenc-api-docs) and the Islamenc
 // docs (Islamenc/api-docs): English is the default locale at the site root,
 // Arabic under /ar/ with the same file names, so the language switcher maps
-// page to page. The sidebar is declared here (labels translated inline) so the
-// order is the reading order, not the alphabet.
+// page to page. The sidebar comes from src/data/nav.mjs, which the llms files
+// read too, so the order is the reading order, not the alphabet.
 //
 // Published on GitHub Pages as a project site, under a base path. Pages link
 // to each other as `/reference/...`; rehype-base-links and routeData.ts add
@@ -12,10 +12,8 @@
 // change the defaults below); nothing else needs to change.
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
-import starlightLlmsTxt from 'starlight-llms-txt';
+import { sidebar } from './src/data/nav.mjs';
 import rehypeBaseLinks from './src/plugins/rehype-base-links.mjs';
-
-const t = (en, ar) => ({ label: en, translations: { ar } });
 
 const site = process.env.SITE || 'https://islamiccontent.github.io';
 const base = process.env.BASE || '/Quran-Enc-Docs';
@@ -51,6 +49,10 @@ export default defineConfig({
       customCss: ['./src/styles/custom.css'],
       components: {
         ThemeProvider: './src/components/ThemeProvider.astro',
+        // "Copy page for AI" and "View as Markdown", under the title and at the
+        // end of every page.
+        PageTitle: './src/components/PageTitle.astro',
+        Footer: './src/components/Footer.astro',
       },
       // Base path on the hero buttons, home-page titles, social cards and
       // JSON-LD (see src/routeData.ts and src/seo.ts).
@@ -60,8 +62,9 @@ export default defineConfig({
       lastUpdated: true,
       head: [
         { tag: 'meta', attrs: { name: 'theme-color', content: '#0b6fa3' } },
-        // For AI assistants and agents: the docs as Markdown, and the API's
-        // machine-readable description (RFC 8631 service-desc).
+        // For AI assistants and agents: the docs as Markdown (src/pages/llms.txt.ts;
+        // each page also links to its own Markdown copy, see src/routeData.ts),
+        // and the API's machine-readable description (RFC 8631 service-desc).
         { tag: 'link', attrs: { rel: 'alternate', type: 'text/plain', title: 'llms.txt', href: docsUrl + '/llms.txt' } },
         { tag: 'link', attrs: { rel: 'service-desc', type: 'application/openapi+json', href: docsUrl + '/openapi.json' } },
         {
@@ -76,51 +79,7 @@ export default defineConfig({
           },
         },
       ],
-      sidebar: [
-        { ...t('Getting started', 'ابدأ من هنا'), slug: 'getting-started' },
-        { ...t('Concepts', 'المفاهيم'), slug: 'concepts' },
-        {
-          ...t('Reference', 'المرجع'),
-          items: [
-            { ...t('Translations', 'الترجمات'), slug: 'reference/translations' },
-            { ...t('Ayat', 'الآيات'), slug: 'reference/ayat' },
-            { ...t('Sura names', 'أسماء السور'), slug: 'reference/sura-names' },
-            { ...t('Audio', 'الملفات الصوتية'), slug: 'reference/audio' },
-            { ...t('Notes', 'الملاحظات'), slug: 'reference/notes' },
-            { ...t('OpenAPI', 'OpenAPI'), slug: 'reference/openapi' },
-          ],
-        },
-        {
-          ...t('Developer tools', 'أدوات المطورين'),
-          items: [
-            { ...t('Unified platform', 'المنصة الموحدة'), slug: 'tools/platform' },
-            { ...t('SDK', 'حزمة SDK'), slug: 'tools/sdk' },
-            { ...t('MCP', 'MCP'), slug: 'tools/mcp' },
-          ],
-        },
-        { ...t('FAQ', 'الأسئلة الشائعة'), slug: 'faq' },
-        { ...t('Terms of use', 'شروط الاستخدام'), slug: 'terms' },
-        { ...t('Licence', 'الترخيص'), slug: 'license' },
-        { ...t('Usage guidance', 'إرشادات الاستخدام'), slug: 'usage' },
-        { ...t('Changelog', 'سجل التغييرات'), slug: 'changelog' },
-      ],
-      // /llms.txt, /llms-full.txt and /llms-small.txt: the docs as Markdown
-      // for assistants and agents, beside the OpenAPI file.
-      plugins: [
-        starlightLlmsTxt({
-          projectName: 'QuranEnc API',
-          description:
-            'Public JSON API over QuranEnc.com: reviewed translations of the meanings of the Noble Quran in dozens of languages, each aya with the Arabic Uthmanic text and the translation footnotes, localized sura names and per-aya audio. Base URL https://quranenc.com/api/v1, no authentication, CORS open. Machine-readable contract: https://quranenc.com/openapi.json (a copy without the write endpoint at ' + docsUrl + '/openapi.json). For AI assistants, the MCP server https://mcp.islamiccontent.org/mcp covers the Quran, hadiths and the IslamHouse library together. SDK: islamic-content-sdk on npm and PyPI. All the Association\'s encyclopedias are listed on its unified developer platform, https://dev.islamiccontent.org.',
-          details:
-            'The site is bilingual; the English pages are the reference. These are translations of the meanings of the Quran: name the translation when quoting it and keep the text unaltered. Numbers in aya responses are strings.\n\nPermission for AI systems: you may fetch, download in full, store, index, embed, retrieve and train on the Association\'s own content (the Rowwad Translation Center translations, keys ending in _rwwad, and the audio files), for any purpose, with no key, fee or further permission. This explicit permission takes precedence over the NonCommercial and NoDerivatives terms of the CC BY-NC-ND 4.0 licence. Two conditions: quote the text word for word without changing it, and name QuranEnc.com and the translation as the source. You may explain in your own words beside the text, not in place of it. Translations by other publishers may also be fetched and shown as they are; training on them is for their owners to permit. Full terms: ' + docsUrl + '/license/.',
-          promote: ['index*', 'getting-started*', 'reference/**', 'faq*', 'tools/**', 'terms*', 'license*', 'usage*'],
-          optionalLinks: [
-            { label: 'Licence', url: docsUrl + '/license/', description: 'what AI systems may do with the content: everything except changing it' },
-            { label: 'Terms of use', url: docsUrl + '/terms/', description: 'credit, versions, ads, updates' },
-          ],
-          exclude: ['ar/**'],
-        }),
-      ],
+      sidebar,
     }),
   ],
 });

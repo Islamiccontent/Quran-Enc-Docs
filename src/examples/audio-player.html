@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An audio player: QuranEnc API example</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+  header { position: sticky; top: 0; display: grid; gap: .5rem; padding: .75rem 0; background: Canvas; }
+  .choose { display: flex; flex-wrap: wrap; gap: .5rem; }
+  select { flex: 1 1 12rem; max-width: 100%; padding: .35rem; font: inherit; }
+  audio { width: 100%; }
+  ol { margin: 0; padding: 0; list-style: none; }
+  .aya { display: block; width: 100%; padding: .6rem .75rem; font: inherit; color: inherit; text-align: start; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+  .aya[aria-current] { background: color-mix(in srgb, Highlight 25%, transparent); }
+  .number { margin-inline-end: .4rem; font-weight: 600; }
+  #message { color: #b45309; }
+  footer { padding: 1rem 0; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <div class="choose">
+    <select id="translation" aria-label="Translation"></select>
+    <select id="sura" aria-label="Sura"></select>
+  </div>
+  <audio id="player" controls></audio>
+  <p id="message" role="status"></p>
+</header>
+<ol id="ayat"></ol>
+<footer id="credit"></footer>
+
+<script type="module">
+const API = "https://quranenc.com/api/v1";
+const $ = (id) => document.getElementById(id);
+const player = $("player");
+
+async function get(path) {
+  const res = await fetch(API + path);
+  if (!res.ok) throw new Error(`${path} answered ${res.status}`);
+  return res.json();
+}
+
+// The translations that have audio: `audio_path` is their folder, null for the others.
+const { translations } = await get("/translations/list");
+const withAudio = translations.filter((t) => t.audio_path);
+$("translation").append(...withAudio.map((t) => new Option(t.title, t.key)));
+
+const names = await get("/translations/sowar_names");
+$("sura").append(...Object.entries(names).map(([number, name]) => new Option(`${number}. ${name}`, number)));
+
+// A file is <audio_path><sura><aya>.mp3, the sura and the aya on three digits each.
+const pad = (number) => String(number).padStart(3, "0");
+const audioUrl = (translation, sura, aya) => `${translation.audio_path}${pad(sura)}${pad(aya)}.mp3`;
+
+let translation, sura, buttons = [], current = -1;
+
+function play(index) {
+  buttons[current]?.removeAttribute("aria-current");
+  current = index;
+  const button = buttons[index];
+  if (!button) return; // past the last aya: the sura is over
+  button.setAttribute("aria-current", "true");
+  button.scrollIntoView({ block: "nearest" });
+  $("message").textContent = "";
+  player.src = audioUrl(translation, sura, index + 1);
+  player.play().catch(() => {}); // a refused autoplay leaves the controls ready
+}
+
+async function load() {
+  translation = withAudio.find((t) => t.key === $("translation").value);
+  sura = $("sura").value;
+  player.removeAttribute("src");
+  current = -1;
+  try {
+    const { result } = await get(`/translation/sura/${translation.key}/${sura}`);
+    buttons = result.map((aya, index) => {
+      const button = Object.assign(document.createElement("button"), { className: "aya", lang: translation.language_iso_code, dir: translation.direction });
+      const number = Object.assign(document.createElement("span"), { className: "number", textContent: aya.aya });
+      button.append(number, aya.translation);
+      button.addEventListener("click", () => play(index));
+      return button;
+    });
+    $("ayat").replaceChildren(...buttons.map((button) => {
+      const item = document.createElement("li");
+      item.append(button);
+      return item;
+    }));
+    $("message").textContent = "";
+    // Name the translation and link to its page on QuranEnc.
+    const source = Object.assign(document.createElement("a"), { textContent: "QuranEnc.com", href: `https://quranenc.com/en/browse/${translation.key}/${sura}` });
+    $("credit").replaceChildren(`${translation.title}, version ${translation.version}. A translation of the meanings of the Quran, from `, source, ".");
+  } catch (error) {
+    $("message").textContent = `Could not load the sura: ${error.message}`;
+  }
+}
+
+// One aya after another, to the end of the sura.
+player.addEventListener("ended", () => play(current + 1));
+// A missing file is not a 404 but a redirect to an HTML page, which the player cannot play.
+player.addEventListener("error", () => {
+  if (current >= 0) $("message").textContent = `No audio file for aya ${current + 1}.`;
+});
+
+$("translation").addEventListener("change", load);
+$("sura").addEventListener("change", load);
+load();
+</script>
+</body>
+</html>

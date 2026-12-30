@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A translated mushaf: QuranEnc API example</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.6 system-ui, sans-serif; max-width: 46rem; margin: 0 auto; padding: 0 1rem; }
+  header { position: sticky; top: 0; display: flex; flex-wrap: wrap; gap: .5rem; padding: .75rem 0; background: Canvas; }
+  select { flex: 1 1 12rem; max-width: 100%; padding: .35rem; font: inherit; }
+  .aya { padding: 1rem 0; border-bottom: 1px solid color-mix(in srgb, CanvasText 15%, transparent); }
+  /* The Arabic text needs the Hafs font to show every mark; without it the browser uses its own. */
+  .arabic { margin: 0; font: 1.6rem/2.2 "Hafs", serif; }
+  .translation { margin: .5rem 0 0; }
+  .number { margin-inline-end: .4rem; font-weight: 600; }
+  .footnotes { margin: .5rem 0 0; padding: 0; list-style: none; font-size: .85rem; opacity: .8; }
+  footer { padding: 1rem 0; font-size: .85rem; }
+</style>
+</head>
+<body>
+<header>
+  <select id="translation" aria-label="Translation"></select>
+  <select id="sura" aria-label="Sura"></select>
+</header>
+<main id="ayat" aria-live="polite"></main>
+<footer id="credit"></footer>
+
+<script type="module">
+const API = "https://quranenc.com/api/v1";
+const $ = (id) => document.getElementById(id);
+
+async function get(path) {
+  const res = await fetch(API + path);
+  if (!res.ok) throw new Error(`${path} answered ${res.status}`);
+  return res.json();
+}
+
+// An element with its text set as text: nothing from the API is read as HTML.
+function el(tag, text, props) {
+  const node = Object.assign(document.createElement(tag), props);
+  node.textContent = text;
+  return node;
+}
+
+// The translations, and the languages that have sura names.
+const [{ translations }, { locales }] = await Promise.all([get("/translations/list"), get("/translations/sowar_locales")]);
+const byKey = new Map(translations.map((t) => [t.key, t]));
+$("translation").append(...translations.map((t) => new Option(t.title, t.key)));
+
+// The names of the suras in the translation's language, in English when it has none.
+const names = new Map();
+async function suraNames(language) {
+  const code = locales.includes(language) ? language : "en";
+  if (!names.has(code)) names.set(code, await get(`/translations/sowar_names?iso_code=${code}`));
+  return names.get(code);
+}
+
+function ayaNode(aya, translation) {
+  const text = el("p", "", { className: "translation", lang: translation.language_iso_code, dir: translation.direction });
+  text.append(el("span", aya.aya, { className: "number" }));
+  // Footnote markers such as [2] are raised; the words stay exactly as published.
+  for (const part of aya.translation.split(/(\[\d+\])/)) text.append(/^\[\d+\]$/.test(part) ? el("sup", part) : part);
+
+  const node = el("article", "", { className: "aya" });
+  node.append(el("p", aya.arabic_text, { className: "arabic", lang: "ar", dir: "rtl" }), text);
+  if (aya.footnotes) {
+    const notes = el("ul", "", { className: "footnotes", lang: translation.language_iso_code, dir: translation.direction });
+    notes.append(...aya.footnotes.split("\n").filter(Boolean).map((line) => el("li", line)));
+    node.append(notes);
+  }
+  return node;
+}
+
+// The address holds the place (#english_saheeh/112), so a link reopens the same sura.
+async function show() {
+  const [key, sura = "1"] = location.hash.slice(1).split("/");
+  const translation = byKey.get(key) ?? byKey.get("english_saheeh");
+  $("ayat").replaceChildren(el("p", "Loading..."));
+  try {
+    const [suras, { result }] = await Promise.all([
+      suraNames(translation.language_iso_code),
+      get(`/translation/sura/${translation.key}/${sura}`),
+    ]);
+    $("translation").value = translation.key;
+    $("sura").replaceChildren(...Object.entries(suras).map(([number, name]) => new Option(`${number}. ${name}`, number)));
+    $("sura").value = sura;
+    $("ayat").replaceChildren(...result.map((aya) => ayaNode(aya, translation)));
+    // Name the translation and link to its page on QuranEnc.
+    $("credit").replaceChildren(
+      `${translation.title}, version ${translation.version}. A translation of the meanings of the Quran, from `,
+      el("a", "QuranEnc.com", { href: `https://quranenc.com/en/browse/${translation.key}/${sura}` }),
+      ".",
+    );
+  } catch (error) {
+    $("ayat").replaceChildren(el("p", `Could not load the sura: ${error.message}`));
+  }
+}
+
+const go = () => (location.hash = `${$("translation").value}/${$("sura").value}`);
+$("translation").addEventListener("change", go);
+$("sura").addEventListener("change", go);
+addEventListener("hashchange", show);
+show();
+</script>
+</body>
+</html>

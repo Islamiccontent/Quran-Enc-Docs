@@ -12,7 +12,7 @@ curl -s "https://quranenc.com/api/v1/translation/aya/english_saheeh/112/1"
 ```
 
 ```json
-{"result":{"id":"6222","sura":"112","aya":"1","arabic_text":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","translation":"Say, \"He is Allāh, [who is] One,[2011]","footnotes":"[2011] Alone, without another, ..."}}
+{"result":{"id":"6222","sura":"112","aya":"1","arabic_text":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","translation":"Say, \"He is Allāh, [who is] One,[2011]","footnotes":"[2011] Alone, without another, ..."}}
 ```
 
 تظهر الأحرف العربية وغيرها من الأحرف غير اللاتينية في الاستجابة بصيغة Unicode المهروبة (`"بِ..."`). يحوّلها أي محلل JSON إلى نص مقروء.
@@ -85,4 +85,4 @@ for (const aya of result) console.log(aya.aya, aya.translation);
 
 ## التخزين المؤقت
 
-تتضمن الاستجابات `Cache-Control: no-store`، لكن الترجمات لا تتغير كثيرًا: تصدر نسخ جديدة لعدد قليل من الترجمات كل شهر، من أصل 77 ترجمة. خزّن البيانات في تطبيقك، واستخدم [`/translations/updates`](/ar/reference/translations/#إصدار-ترجمة-واحدة) أو [`/translations/versions/{from}`](/ar/reference/translations/#الإصدارات-منذ-تاريخ-محدد) لمعرفة وقت التحديث. لا يوجد حد طلبات (rate limit) معلن، وللاستخدام الكثيف نزّل الترجمة كاملة.
+لا تتغير الترجمات كثيرًا: تصدر نسخ جديدة لعدد قليل منها كل شهر. احفظ النصوص التي تسترجعها في تطبيقك، واستخدم [`/translations/updates`](/ar/reference/translations/#إصدار-ترجمة-واحدة) أو [`/translations/versions/{from}`](/ar/reference/translations/#الإصدارات-منذ-تاريخ-محدد) لمعرفة وقت التحديث. تطلب استجابات السور والآيات من المتصفحات والخوادم الوسيطة عدم تخزينها (`no-store`)، أما القوائم فتمر بذاكرة تخزين مؤقت مدة ساعة تقريبًا. لا يوجد حد طلبات (rate limit) معلن، وللاستخدام الكثيف نزّل الترجمة كاملة. تجد الترويسات ومعناها في [الحدود والتخزين المؤقت](/ar/reliability/).

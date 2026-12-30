@@ -1,0 +1,10 @@
+---
+// The page title, with "Copy page for AI" and "View as Markdown" under it.
+// The home pages have a hero instead of this title; they get the two actions
+// at the end of the page (Footer.astro), as every page does.
+import Default from '@astrojs/starlight/components/PageTitle.astro';
+import PageActions from './PageActions.astro';
+---
+
+<Default><slot /></Default>
+<PageActions />

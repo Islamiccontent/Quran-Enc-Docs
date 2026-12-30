@@ -1,0 +1,80 @@
+---
+title: "Translations"
+description: "List the translations, filter them by language, and check versions. The languages, ISO codes and locales the list understands."
+---
+
+import Operation from '../../../components/Operation.astro';
+import Sample from '../../../components/Sample.astro';
+import { FACTS } from '../../../data/operations.mjs';
+
+List the translations, filter them by language, and check their versions. Every other endpoint takes a translation's `key` from here.
+
+## All translations
+
+<Operation id="listTranslations">
+
+One translation in full, from `/translations/list/en`:
+
+<Sample op="listTranslations" name="item" />
+
+| Field | Meaning |
+|---|---|
+| `key` | The translation's identifier, for the aya, audio and update endpoints. |
+| `direction` | `ltr` or `rtl`. |
+| `language_iso_code` | The language of the translation. |
+| `version` | The current edition. |
+| `last_update` | When that edition was published, in Unix seconds. |
+| `title`, `description` | In the `localization` locale. |
+| `file` | The base name of the download files. |
+| `audio_path` | The address of the translation's audio files, `null` when it has none. See [Audio](/reference/audio/). |
+
+`localization` changes only `title` and `description`. With `?localization=ar`, `spanish_garcia` is titled `الترجمة الإسبانية (أمريكا اللاتينية) - عيسى غارسيا`.
+
+</Operation>
+
+### Download a translation
+
+Each item carries links to the whole translation in several formats. A field is `null` when that format does not exist for this translation. All {FACTS.translations} translations have SQLite and CSV, {FACTS.withXml} have XML, {FACTS.withExcel} Excel, {FACTS.withEpub} EPUB and {FACTS.withPdf} PDF.
+
+| Fields | Format |
+|---|---|
+| `database_url`, `database_uncompressed_url` | SQLite, zipped and plain. |
+| `csv_url`, `csv_size` | CSV. |
+| `xml_url`, `xml_size` | XML. |
+| `excel_url`, `excel_size` | Excel. |
+| `epub_url`, `epub_size` | EPUB. |
+| `pdf_url`, `pdf_pure_url`, `pdf_mobile_url` (each with `_size` and `_cover`, an image of the cover) | Up to three PDF editions (`english_rwwad.pdf`, `.pure.pdf`, `.mobile.pdf`). The API does not describe how they differ; open them to choose. |
+
+Sizes are in bytes. For an app that works offline, or anything that reads the whole translation, download the file and check [`/translations/updates`](#one-translations-version) now and then, rather than calling the aya endpoint for every aya. [Keeping translations in sync](/recipes/sync-translations/) is a script that does it.
+
+## Languages with a translation
+
+<Operation id="listTranslationLanguages" />
+
+## ISO codes
+
+<Operation id="listIsoCodes">
+
+The names are lowercase English (`azeri`, `ankobambara`) and not meant for display; use the translation's `title`, or your own language names.
+
+</Operation>
+
+## Locales
+
+<Operation id="listLocales" />
+
+## One translation's version
+
+<Operation id="getTranslationUpdate">
+
+Compare `version` or `last_update` with the copy you have. The answer passes through a cache, so a new version can take an hour or more to show: see [Limits and caching](/reliability/#caching).
+
+</Operation>
+
+## Versions since a date
+
+<Operation id="listTranslationVersions">
+
+An app that keeps several translations offline can make one request to know which to download again. The answer is a bare array, not wrapped in an object like the other endpoints.
+
+</Operation>

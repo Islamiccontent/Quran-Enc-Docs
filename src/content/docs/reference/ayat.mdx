@@ -1,0 +1,49 @@
+---
+title: "Ayat"
+description: "A whole sura or a single aya in one translation, each aya with the Arabic Uthmanic text and the translator's footnotes."
+---
+
+import Operation from '../../../components/Operation.astro';
+import Sample from '../../../components/Sample.astro';
+
+A whole sura or a single aya in one translation, each aya with the Arabic Uthmanic text and the translator's footnotes. The fields are explained in [Concepts](/concepts/#suras-and-ayat).
+
+## A whole sura
+
+<Operation id="getSuraTranslation">
+
+The ayat come in order. Al-Baqarah, the longest sura, is 286 ayat in one answer; there are no pages.
+
+`?without_footnotes_symbols=1` has no effect here: the markers stay in `translation`. Use the aya endpoint, or strip them yourself (see [below](#footnote-markers)).
+
+</Operation>
+
+## A single aya
+
+<Operation id="getAyaTranslation">
+
+With `?without_footnotes_symbols=1`:
+
+<Sample op="getAyaTranslation" name="clean" />
+
+Unlike the sura endpoint, `result` is a single object, not an array.
+
+</Operation>
+
+## Footnote markers
+
+Markers in `translation` look like `[2]`, and each line of `footnotes` starts with the same marker. To show footnotes as links, split `footnotes` on new lines and match the markers:
+
+```js
+const notes = Object.fromEntries(
+  aya.footnotes.split("\n").filter(Boolean).map((line) => {
+    const [, mark, text] = line.match(/^\[(\d+)\]\s*(.*)$/s) ?? [];
+    return [mark, text];
+  }),
+);
+const html = escapeHtml(aya.translation).replace(/\[(\d+)\]/g, (m, n) =>
+  notes[n] ? `<sup><a href="#fn-${n}">${n}</a></sup>` : m,
+);
+```
+
+The format of footnotes varies between translations; check the ones you use. [A translated mushaf](/recipes/mushaf-reader/) shows them under each aya.

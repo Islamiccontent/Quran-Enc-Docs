@@ -1,0 +1,32 @@
+---
+title: "Audio"
+description: "An MP3 of the translation of each aya, for the translations that have one, at a URL built from the key, the sura and the aya."
+---
+
+import AudioKeys from '../../../components/AudioKeys.astro';
+import Operation from '../../../components/Operation.astro';
+import { FACTS } from '../../../data/operations.mjs';
+
+For some translations, QuranEnc publishes a recording of the translation of each aya: the translated meaning read aloud, not a recitation of the Arabic. The files are static MP3s on `d.quranenc.com`, not part of the JSON API, at a URL you build yourself.
+
+<Operation id="audio" />
+
+## Translations with audio
+
+{FACTS.audioTranslations} translations have audio; more languages are being recorded.
+
+<AudioKeys />
+
+In [`/translations/list`](/reference/translations/#all-translations), these are the translations whose `audio_path` is not `null`. It holds the address of the translation's files, `https://d.quranenc.com/data/audio/english_rwwad/`, to which you add the file name.
+
+## Missing files
+
+A file that does not exist (a translation without audio, an aya out of range) is not a plain `404`: the server answers `301` and redirects to an HTML error page on islamhouse.com, which then answers `404`. A browser's `<audio>` simply fails to play. If you check files from code, look at the `Content-Type` (`audio/mpeg` when the file exists) rather than only the status.
+
+```bash
+curl -sI "https://d.quranenc.com/data/audio/english_rwwad/002255.mp3"
+# HTTP/1.1 200 OK
+# Content-Type: audio/mpeg
+```
+
+[An audio player](/recipes/audio-player/) plays a sura aya by aya and stops cleanly at a missing file.

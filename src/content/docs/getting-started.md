@@ -12,7 +12,7 @@ curl -s "https://quranenc.com/api/v1/translation/aya/english_saheeh/112/1"
 ```
 
 ```json
-{"result":{"id":"6222","sura":"112","aya":"1","arabic_text":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","translation":"Say, \"He is Allāh, [who is] One,[2011]","footnotes":"[2011] Alone, without another, ..."}}
+{"result":{"id":"6222","sura":"112","aya":"1","arabic_text":"قُلۡ هُوَ ٱللَّهُ أَحَدٌ","translation":"Say, \"He is Allāh, [who is] One,[2011]","footnotes":"[2011] Alone, without another, ..."}}
 ```
 
 Arabic and other non-Latin characters come back as escaped Unicode in the raw body (`"بِ..."`). Any JSON parser turns them back into text.
@@ -85,4 +85,4 @@ Older or newer versions of the font may show some characters wrongly; use the fo
 
 ## Caching
 
-Answers carry `Cache-Control: no-store`, but translations change rarely: a handful of the 77 get a new version each month. Cache on your side, and use [`/translations/updates`](/reference/translations/#one-translations-version) or [`/translations/versions/{from}`](/reference/translations/#versions-since-a-date) to know when to refresh. There is no published rate limit; for bulk use, download the translation instead.
+Translations change rarely: a handful get a new version each month. Keep the text you fetch in your app, and use [`/translations/updates`](/reference/translations/#one-translations-version) or [`/translations/versions/{from}`](/reference/translations/#versions-since-a-date) to know when to refresh. The sura and aya answers ask not to be stored by browsers and proxies (`no-store`), while the lists pass through a cache for about an hour. There is no published rate limit; for bulk use, download the translation instead. The headers and what they mean are in [Limits and caching](/reliability/).

@@ -1,0 +1,27 @@
+---
+// A recipe's code, from src/examples: shown in full, with a link to the file
+// itself (an HTML example opens and runs; a script is there to take).
+//
+//   <SourceFile name="mushaf-reader.html" />
+import { Code } from '@astrojs/starlight/components';
+import { UI } from '../data/ui.mjs';
+import { EXAMPLES } from '../lib/site';
+import { withBase } from '../plugins/rehype-base-links.mjs';
+
+interface Props {
+  name: string;
+}
+const { name } = Astro.props;
+if (!(name in EXAMPLES)) throw new Error(`<SourceFile name="${name}">: no such file in src/examples`);
+
+const t = UI[Astro.locals.starlightRoute.lang === 'ar' ? 'ar' : 'en'];
+const isPage = name.endsWith('.html');
+const href = withBase(import.meta.env.BASE_URL, `/examples/${name}`);
+---
+
+<p class="source-link not-content">
+  <a class="act primary" href={href} target={isPage ? '_blank' : undefined} download={isPage ? undefined : name}>
+    {isPage ? t.openExample : t.getFile}
+  </a>
+</p>
+<Code code={EXAMPLES[name].trimEnd()} lang={isPage ? 'html' : 'js'} title={name} />

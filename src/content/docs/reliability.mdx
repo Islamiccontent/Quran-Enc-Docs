@@ -1,0 +1,54 @@
+---
+title: "Limits and caching"
+description: "What the QuranEnc API publishes about request limits, how long its answers are cached, how versions work and how to check that the service is up."
+---
+
+import { CACHE, FACTS } from '../../data/operations.mjs';
+
+What these docs measured on the live API on 30 December 2026. QuranEnc publishes no service-level agreement; where it publishes no policy, this page says so instead of guessing one.
+
+## Limits
+
+- **No published limit.** QuranEnc publishes no request limit and no quota, and the API sends no rate-limit headers (`X-RateLimit-*`, `Retry-After`).
+- **No key.** Requests are anonymous: there is nothing to register and nothing to renew.
+- **That is not a promise of unlimited use.** Keep the load light, as [Usage guidance](/usage/#using-the-api-well) asks: download whole translations instead of looping over the aya endpoint, and name your app in the `User-Agent`.
+
+## Caching
+
+The API sends one of three `Cache-Control` headers, by kind of answer:
+
+| Answers | `Cache-Control` | What it means |
+|---|---|---|
+| The lists: [translations](/reference/translations/) (list, languages, ISO codes, locales, both version requests) and [sura names](/reference/sura-names/) | <code>{CACHE.cdn}</code> | A browser keeps the answer for 5 minutes, the CDN in front of the API for 1 hour. The CDN may go on serving the old answer while it fetches a new one, and for up to 7 days if the server fails. |
+| The text: [a sura, an aya](/reference/ayat/) | <code>{CACHE.none}</code> | Not stored by browsers or by the CDN: every request reaches the server. |
+| [Audio files](/reference/audio/) | <code>{CACHE.audio}</code> | Kept for 30 days. |
+
+What follows from it:
+
+- **A new version can take an hour or more to show** in `/translations/updates` and `/translations/versions`. Checking once a day is enough; the [terms of use](/terms/#offline-copies-and-updates) recommend updating stored copies at least once a month.
+- **Keep the text you fetch in your own app.** The `no-store` on suras and ayat is for browsers and proxies. A translation's text changes only when its `version` does, so store it with that version and fetch it again when the version changes.
+- **For a whole translation, download the file.** See [Download a translation](/reference/translations/#download-a-translation) and [Keeping translations in sync](/recipes/sync-translations/).
+
+## Versions
+
+- **The API version is in the address:** `/api/v1`. Its OpenAPI document gives it as `1.0.0`.
+- **Each translation has its own version.** `version` and `last_update` change when a new edition is published; its `key` does not change. Show the version with the translation, as the [terms of use](/terms/#credit) ask.
+- **Fields are added, not announced.** Since these docs were first written on 27 November 2026, no endpoint and no field was removed, and one field was added: `audio_path` in `/translations/list`. Read the fields you need by name and ignore the others.
+- **The numbers grow.** There are {FACTS.translations} translations in {FACTS.languages} languages today; do not write such a number into your code, read the list.
+- **No deprecation policy is published.** The [changelog](/changelog/) of these docs records what changed in the API when they were checked.
+
+## Service status
+
+QuranEnc publishes no status page and no uptime figure. To check from your side:
+
+```bash
+curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" "https://quranenc.com/api/v1/translation/aya/english_saheeh/1/1"
+```
+
+Use an aya request for that, not a list: it is never served from the cache, so a `200` means the server itself answered. A list can still answer `200` from the CDN while the server is down.
+
+When a request fails:
+
+- **`5xx` or no answer:** wait and try again, a little longer each time, and show the copy you have meanwhile.
+- **`400` and `404`:** the request is wrong, and trying again will not help. See [Errors](/getting-started/#errors).
+- **Something that stays broken:** tell the QuranEnc team through [the contact page](https://quranenc.com/en/home/contact_us).

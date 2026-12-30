@@ -1,0 +1,32 @@
+---
+title: "الملفات الصوتية"
+description: "ملف MP3 لترجمة كل آية، في الترجمات التي لها تسجيل صوتي، على رابط تبنيه من معرّف الترجمة ورقم السورة ورقم الآية."
+---
+
+import AudioKeys from '../../../../components/AudioKeys.astro';
+import Operation from '../../../../components/Operation.astro';
+import { FACTS } from '../../../../data/operations.mjs';
+
+لبعض الترجمات، تنشر QuranEnc تسجيلًا صوتيًا لترجمة كل آية: قراءة لترجمة المعنى، وليس تلاوة للنص العربي. الملفات بصيغة MP3 ثابتة على `d.quranenc.com`، وليست جزءًا من واجهة JSON، وتبني رابط كل ملف بنفسك.
+
+<Operation id="audio" />
+
+## الترجمات التي لها ملفات صوتية
+
+عدد الترجمات التي لها ملفات صوتية {FACTS.audioTranslations} ترجمة، والعمل جارٍ على تسجيل لغات أخرى.
+
+<AudioKeys />
+
+في [`/translations/list`](/ar/reference/translations/#قائمة-الترجمات)، هذه هي الترجمات التي قيمة `audio_path` فيها ليست `null`. يحتوي الحقل على رابط مجلد ملفات الترجمة، مثل `https://d.quranenc.com/data/audio/english_rwwad/`، وتضيف إليه اسم الملف.
+
+## الملفات غير الموجودة
+
+إذا طلبت ملفًا غير موجود (ترجمة ليس لها تسجيل، أو آية خارج النطاق)، فلن تكون الاستجابة `404` مباشرة: يُرجع الخادم `301` ويحوّلك إلى صفحة خطأ HTML على islamhouse.com، وهي التي تُرجع `404`. في المتصفح، يفشل عنصر `<audio>` في التشغيل فقط. وإذا كنت تتحقق من الملفات برمجيًا، فاعتمد على `Content-Type` (يكون `audio/mpeg` عند وجود الملف)، لا على رمز الحالة وحده.
+
+```bash
+curl -sI "https://d.quranenc.com/data/audio/english_rwwad/002255.mp3"
+# HTTP/1.1 200 OK
+# Content-Type: audio/mpeg
+```
+
+يشغّل مثال [مشغّل صوتي](/ar/recipes/audio-player/) السورة آية بعد آية، ويتوقف عند أول ملف غير موجود.

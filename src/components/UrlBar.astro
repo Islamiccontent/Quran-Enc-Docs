@@ -1,0 +1,32 @@
+---
+// One request line: method badge, address, copy button. The base URL is
+// dimmed so the path stands out, and a long address breaks at its slashes.
+// `tryTarget` adds the button that opens the operation's "Try it" form (the
+// id of its panel).
+import { UI } from '../data/ui.mjs';
+
+interface Props {
+  method: string;
+  base: string;
+  path: string;
+  lang: 'en' | 'ar';
+  tryTarget?: string;
+}
+const { method, base, path, lang, tryTarget } = Astro.props;
+const t = UI[lang];
+// The path in pieces that each start at a "/" or a "?": where a line may break.
+const pieces = path.split(/(?=[/?])/);
+---
+
+<div class="urlbar not-content" dir="ltr">
+  <span class:list={['method', method.toLowerCase()]}>{method}</span>
+  <code class="url"><span class="base">{base}</span>{pieces.map((piece) => <><wbr />{piece}</>)}</code>
+  <button type="button" class="act" data-copy={base + path}>{t.copy}</button>
+  {
+    tryTarget && (
+      <button type="button" class="act primary" data-try={tryTarget} aria-expanded="false" aria-controls={tryTarget}>
+        {t.tryIt}
+      </button>
+    )
+  }
+</div>

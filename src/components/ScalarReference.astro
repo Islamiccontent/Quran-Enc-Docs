@@ -1,5 +1,6 @@
 ---
-// The Scalar API reference, mounted on the public OpenAPI file. An Astro
+// The Scalar API reference, mounted on the read-only OpenAPI file (the copy
+// without the note endpoint, see scripts/public-openapi.mjs). An Astro
 // component rather than inline markup in the MDX page, because MDX reads
 // `{` inside a <script> as a JSX expression.
 //
@@ -8,7 +9,7 @@
 // reference (a loading skeleton that never filled) above the real one.
 //
 // The spec URL carries the site's base path (/Quran-Enc-Docs/ on GitHub Pages).
-const specUrl = import.meta.env.BASE_URL.replace(/\/$/, '') + '/openapi.json';
+const specUrl = import.meta.env.BASE_URL.replace(/\/$/, '') + '/openapi-readonly.json';
 ---
 
 <div id="scalar-reference" class="scalar-page" dir="ltr"></div>

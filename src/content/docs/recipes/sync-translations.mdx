@@ -1,0 +1,48 @@
+---
+title: "Keeping translations in sync"
+description: "A Node.js script that keeps a folder of translations up to date: one request tells it which ones changed, and it downloads only those."
+---
+
+import SourceFile from '../../../components/SourceFile.astro';
+
+An app that works offline holds whole translations, not ayat fetched one by one. This script keeps a folder of them up to date: one request tells it which translations changed, and it downloads only those. It needs Node.js 18 or later, and no package.
+
+<SourceFile name="sync-translations.mjs" />
+
+## Running it
+
+```bash
+node sync-translations.mjs english_saheeh french_rashid   # start following two translations
+node sync-translations.mjs                                # later: download what changed
+node sync-translations.mjs --dry-run                      # only say what would be downloaded
+```
+
+The first run prints:
+
+```
+english_saheeh: none -> 1.1.2
+french_rashid: none -> 1.0.6
+```
+
+Each translation is saved as `translations/<key>.zip`, a zipped SQLite database, and `translations/state.json` remembers the version of every copy. Run it from a scheduler: when nothing changed, it makes one request and stops. The [terms of use](/terms/#offline-copies-and-updates) recommend updating stored copies at least once a month.
+
+## The requests it makes
+
+| Request | What for |
+|---|---|
+| [`/translations/versions/{from}`](/reference/translations/#versions-since-a-date) | Every translation updated after the oldest copy held, with its `version` and `last_update`. |
+| [`/translations/updates`](/reference/translations/#one-translations-version) | The address of a changed translation's database, `database_url`. |
+| `database_url` | The file itself. |
+
+## What to notice
+
+- **`from` is the oldest copy's `last_update`,** a time the API gave, not the clock of your machine. A translation named for the first time has `0`, which lists every translation.
+- **Versions are compared, not dates.** A translation is downloaded when its `version` differs from the copy's.
+- **The file is swapped in whole.** It is written as `.part` and then renamed, so a failed download never replaces a good copy. The state is saved after every file, so an interrupted run resumes where it stopped.
+- **The answer can lag.** The version lists pass through a cache, so a new version can take an hour or more to show: see [Limits and caching](/reliability/#caching). Checking many times a day brings nothing.
+- **The script names itself.** Put your app's name in the `User-Agent`, as [Usage guidance](/usage/#using-the-api-well) asks.
+
+## Going further
+
+- **Other formats.** [`/translations/list`](/reference/translations/#download-a-translation) gives each translation's CSV, XML, Excel, EPUB and PDF links as well; `database_uncompressed_url` is the SQLite file without the zip.
+- **Reading the copy.** Once a translation is on disk, your app reads it from there and calls the API only to check versions.

@@ -1,0 +1,16 @@
+---
+title: "Notes"
+description: "Send a reader's note on the translation of one aya to the translation's reviewers."
+---
+
+import Operation from '../../../components/Operation.astro';
+
+:::caution
+This is the only endpoint that writes. A note reaches human reviewers: send one only when a reader has written it and asked to send it, never from tests, crawlers or an AI agent on its own. For the same reason this page has no **Try it** form, and the client of the [OpenAPI page](/reference/openapi/) leaves the endpoint out.
+:::
+
+<Operation id="submitNote">
+
+The body is JSON or form data. Ask the reader before you send their name or email, and send `source` so the reviewers know where notes come from.
+
+</Operation>

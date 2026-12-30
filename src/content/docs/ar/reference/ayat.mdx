@@ -1,0 +1,49 @@
+---
+title: "الآيات"
+description: "استرجع سورة كاملة أو آية واحدة بترجمة محددة، وكل آية مع نصها العربي بالرسم العثماني وحواشي المترجم."
+---
+
+import Operation from '../../../../components/Operation.astro';
+import Sample from '../../../../components/Sample.astro';
+
+استرجع سورة كاملة أو آية واحدة بترجمة محددة، وكل آية مع نصها العربي بالرسم العثماني وحواشي المترجم. تجد شرح الحقول في [المفاهيم](/ar/concepts/#السور-والآيات).
+
+## سورة كاملة
+
+<Operation id="getSuraTranslation">
+
+تأتي الآيات بترتيبها. سورة البقرة، وهي أطول سورة، تأتي آياتها كلها (286 آية) في استجابة واحدة، ولا يوجد تقسيم إلى صفحات.
+
+لا أثر لـ`?without_footnotes_symbols=1` في هذا المسار، فتبقى علامات الحواشي في `translation`. استخدم مسار الآية، أو احذف العلامات بنفسك (انظر [علامات الحواشي](#علامات-الحواشي)).
+
+</Operation>
+
+## آية واحدة
+
+<Operation id="getAyaTranslation">
+
+مع `?without_footnotes_symbols=1`:
+
+<Sample op="getAyaTranslation" name="clean" />
+
+قيمة `result` هنا كائن واحد، وليست مصفوفة كما في مسار السورة.
+
+</Operation>
+
+## علامات الحواشي
+
+تظهر العلامات في `translation` بالشكل `[2]`، ويبدأ كل سطر في `footnotes` بالعلامة نفسها. لعرض الحواشي روابطَ، قسّم `footnotes` إلى أسطر، ثم اربط كل علامة بسطرها:
+
+```js
+const notes = Object.fromEntries(
+  aya.footnotes.split("\n").filter(Boolean).map((line) => {
+    const [, mark, text] = line.match(/^\[(\d+)\]\s*(.*)$/s) ?? [];
+    return [mark, text];
+  }),
+);
+const html = escapeHtml(aya.translation).replace(/\[(\d+)\]/g, (m, n) =>
+  notes[n] ? `<sup><a href="#fn-${n}">${n}</a></sup>` : m,
+);
+```
+
+يختلف شكل الحواشي من ترجمة لأخرى، فتحقق من الترجمات التي تستخدمها. ويعرضها مثال [مصحف مترجم](/ar/recipes/mushaf-reader/) تحت كل آية.

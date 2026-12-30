@@ -47,38 +47,290 @@
   font-family: var(--sl-font-mono), "IBM Plex Sans Arabic", sans-serif;
 }
 
-/* Endpoint headings: method badge + path. */
-.sl-markdown-content .endpoint {
+/* A request line (UrlBar.astro): method badge, address, buttons. Always
+   left-to-right, the address is. */
+.urlbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+  padding: 0.4rem 0.5rem 0.4rem 0.7rem;
   font-family: var(--sl-font-mono);
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   background: var(--sl-color-gray-6);
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 6px;
-  padding: 0.4rem 0.7rem;
-  display: inline-block;
-  margin: 0.25rem 0 1rem;
-  direction: ltr;
-  unicode-bidi: isolate;
-  overflow-wrap: anywhere;
 }
-.sl-markdown-content .endpoint .method {
+.urlbar .method {
   color: #fff;
   background: #0b6fa3;
   border-radius: 4px;
   padding: 0.05rem 0.5rem;
-  margin-inline-end: 0.6rem;
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.02em;
 }
 /* The write endpoint stands out. */
-.sl-markdown-content .endpoint .method.post {
+.urlbar .method.post {
   background: #b45309;
 }
+.urlbar .url {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--sl-color-white);
+}
+.urlbar .url .base {
+  color: var(--sl-color-gray-3);
+}
 
-/* Parameter tables: the name column never wraps. */
+/* Small buttons: copy, try it, send, the page actions. */
+.act {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  font-family: var(--sl-font);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: var(--sl-color-gray-1);
+  background: transparent;
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.act:hover {
+  color: var(--sl-color-white);
+  border-color: var(--sl-color-text-accent);
+}
+.act.primary {
+  color: var(--sl-color-black);
+  background: var(--sl-color-text-accent);
+  border-color: var(--sl-color-text-accent);
+  font-weight: 600;
+}
+.act.primary:hover {
+  color: var(--sl-color-black);
+  filter: brightness(1.1);
+}
+/* An open "Try it": outlined, so it reads as pressed. */
+.act.primary[aria-expanded='true'],
+.act.primary[aria-expanded='true']:hover {
+  color: var(--sl-color-text-accent);
+  background: transparent;
+  filter: none;
+}
+
+/* Under the page title: copy the page for an AI assistant, open its Markdown. */
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+/* An operation (Operation.astro). */
+.op-label {
+  font-weight: 600;
+  color: var(--sl-color-white);
+}
+.sl-markdown-content .op-label + * {
+  margin-top: 0.5rem;
+}
+.op-related {
+  font-size: 0.95rem;
+}
+
+/* The "Try it" form (TryIt.astro). */
+.tryit {
+  margin-block: 0.75rem 1.25rem;
+  padding: 1rem;
+  background: var(--sl-color-gray-6);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 8px;
+}
+.tryit form,
+.tryit .result {
+  display: grid;
+  gap: 0.75rem;
+}
+.tryit .fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0.75rem;
+}
+.tryit label {
+  display: grid;
+  gap: 0.25rem;
+  font-size: 0.85rem;
+}
+.tryit label small {
+  margin-inline-start: 0.4rem;
+  color: var(--sl-color-gray-3);
+}
+.tryit input,
+.tryit select {
+  width: 100%;
+  padding: 0.35rem 0.5rem;
+  font-family: var(--sl-font-mono);
+  font-size: 0.85rem;
+  color: var(--sl-color-white);
+  background: var(--sl-color-black);
+  border: 1px solid var(--sl-color-gray-4);
+  border-radius: 6px;
+}
+.tryit .built {
+  font-size: 0.8rem;
+  color: var(--sl-color-gray-2);
+  overflow-wrap: anywhere;
+}
+.tryit .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.tryit .result,
+.tryit audio,
+.tryit .note {
+  margin-top: 1rem;
+}
+.tryit audio {
+  width: 100%;
+}
+.tryit .status {
+  display: flex;
+  gap: 0.75rem;
+  align-items: baseline;
+  font-family: var(--sl-font-mono);
+  font-size: 0.85rem;
+  color: var(--sl-color-gray-2);
+  direction: ltr;
+}
+.tryit .status strong {
+  color: var(--sl-color-orange-high);
+}
+.tryit .status strong[data-ok='true'] {
+  color: var(--sl-color-green-high);
+}
+.tryit pre {
+  max-height: 24rem;
+  margin: 0;
+  padding: 0.75rem;
+  overflow: auto;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  text-align: left;
+  background: var(--sl-color-black);
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 6px;
+}
+.tryit .result .act {
+  justify-self: start;
+}
+.tryit .note {
+  font-size: 0.85rem;
+  color: var(--sl-color-orange-high);
+}
+
+/* The home page's common tasks (Tasks.astro). */
+.tasks {
+  display: grid;
+  gap: 0.75rem;
+  margin-block: 1rem;
+}
+.tasks article {
+  padding: 0.9rem 1rem 0.5rem;
+  border: 1px solid var(--sl-color-gray-5);
+  border-radius: 8px;
+}
+.tasks h3 {
+  font-size: 1.05rem;
+  line-height: 1.4;
+}
+.tasks p {
+  margin-top: 0.15rem;
+  font-size: 0.92rem;
+  color: var(--sl-color-gray-2);
+}
+
+/* The index of "All endpoints": two columns that share the width, and a long
+   request breaks instead of pushing its description into a thin column. */
+.sl-markdown-content table.all-index {
+  display: table;
+  width: 100%;
+  table-layout: fixed;
+}
+.sl-markdown-content table.all-index th:first-child {
+  width: 56%;
+}
+.sl-markdown-content table.all-index td:first-child code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* "All endpoints" (AllEndpoints.astro): one operation after another, close together. */
+.compact-op {
+  padding-top: 1rem;
+  border-top: 1px solid var(--sl-color-gray-5);
+  scroll-margin-top: 5rem;
+}
+.sl-markdown-content .compact-op > h3 {
+  margin-top: 0;
+}
+.compact-op > details > summary {
+  cursor: pointer;
+  color: var(--sl-color-text-accent);
+}
+
+/* Keys in columns (AudioKeys.astro). */
+.sl-markdown-content .keys {
+  columns: 2;
+  list-style: none;
+  padding: 0;
+}
+.sl-markdown-content .keys li {
+  margin: 0 0 0.35rem;
+}
+
+/* A recipe's file link (SourceFile.astro). */
+.source-link {
+  margin-top: 1rem;
+}
+
+/* A path in running text (src/lib/inline.mjs) breaks at its slashes only on a phone. */
+@media (min-width: 40.0625rem) {
+  wbr.narrow {
+    display: none;
+  }
+}
+
+/* Parameter tables: the name column does not wrap, except on a phone, where
+   a long name breaks after an underscore (Operation.astro marks the places)
+   so the description stays on the screen. */
 .sl-markdown-content table td:first-child code {
   white-space: nowrap;
+}
+@media (max-width: 40rem) {
+  .sl-markdown-content table td:first-child code {
+    white-space: normal;
+  }
+  /* The other columns give way first: a path or a body there breaks where it must. */
+  .sl-markdown-content table td:not(:first-child) code {
+    overflow-wrap: anywhere;
+  }
+  /* Half the gap between columns, and room in "What to do" for one piece of a path. */
+  .sl-markdown-content table :is(th, td):not(:first-child) {
+    padding-inline-start: 0.5rem;
+  }
+  .sl-markdown-content table :is(th, td):not(:last-child) {
+    padding-inline-end: 0.5rem;
+  }
+  .sl-markdown-content table.op-errors td:last-child {
+    min-width: 8rem;
+  }
 }
 
 /* JSON examples stay left-to-right on Arabic pages (the wire format is). */

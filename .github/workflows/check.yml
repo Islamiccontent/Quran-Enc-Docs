@@ -1,0 +1,28 @@
+# Compares the docs with the live API every week: QuranEnc's OpenAPI document,
+# every example, every documented error, the counts and the caching headers
+# (scripts/check-api.mjs). A red run means the API changed and a page no
+# longer says the truth: fix src/data/operations.mjs, add a changelog entry,
+# push.
+#
+# It only reads: the note endpoint is never called and no file is downloaded.
+name: Check the docs against the live API
+
+on:
+  schedule:
+    # Mondays, 06:00 UTC.
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The check needs no package: it reads the shared source and calls the API.
+      - run: npm run check:api

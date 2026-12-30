@@ -9,12 +9,12 @@
     "title": "QuranEnc API",
     "titleSize": 84,
     "line1": "Reviewed translations of the meanings of the Quran",
-    "line2": "in 57 languages. Free JSON API, SDK and MCP server."
+    "line2": "in 59 languages. Free JSON API, SDK and MCP server."
   },
   "ar": {
     "title": "واجهة موسوعة القرآن الكريم البرمجية",
     "titleSize": 64,
-    "line1": "ترجمات مراجَعة لمعاني القرآن الكريم بـ57 لغة",
+    "line1": "ترجمات مراجَعة لمعاني القرآن الكريم بـ59 لغة",
     "line2": "واجهة JSON مجانية، وحزمة SDK، وخادم MCP"
   }
 }

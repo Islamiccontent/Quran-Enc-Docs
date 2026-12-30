@@ -1,0 +1,9 @@
+---
+// The page's footer, with "Copy page for AI" and "View as Markdown" before
+// it: a reader who reached the end of an operation takes the page from here.
+import Default from '@astrojs/starlight/components/Footer.astro';
+import PageActions from './PageActions.astro';
+---
+
+<PageActions />
+<Default><slot /></Default>

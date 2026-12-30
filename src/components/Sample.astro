@@ -1,0 +1,39 @@
+---
+// One example of an operation, from src/data/operations.mjs, for pages that
+// show a request outside its reference section.
+//
+//   <Sample op="getAyaTranslation" />          the request in each language, then the response
+//   <Sample op="getAyaTranslation" compact />  the same, with the response shortened
+//   <Sample op="listTranslations" name="item" />   the response of a named extra example
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { opById } from '../data/operations.mjs';
+import { exampleResponse, responseLang, samples } from '../lib/request.mjs';
+
+interface Props {
+  op: string;
+  name?: string;
+  compact?: boolean;
+}
+const { op: id, name, compact } = Astro.props;
+const op = opById(id);
+if (!op) throw new Error(`<Sample op="${id}">: no such operation in src/data/operations.mjs`);
+const extra = name ? op.extras?.[name] : undefined;
+if (name && !extra) throw new Error(`<Sample op="${id}" name="${name}">: the operation has no such extra example`);
+---
+
+{
+  extra ? (
+    <Code code={extra.response} lang="json" />
+  ) : (
+    <>
+      <Tabs syncKey="lang">
+        {samples(op).map((sample) => (
+          <TabItem label={sample.label}>
+            <Code code={sample.code} lang={sample.lang} />
+          </TabItem>
+        ))}
+      </Tabs>
+      <Code code={compact ? exampleResponse(op) : op.example.response} lang={responseLang(op)} />
+    </>
+  )
+}

@@ -1,0 +1,134 @@
+---
+// One operation of the API on a reference page, drawn from its record in
+// src/data/operations.mjs, in this order:
+//
+//   summary, request line(s) with a copy button, parameters, the "Try it"
+//   form, code samples (one tab per language), the example response, the
+//   page's own text (the slot), errors and what to do about them, related
+//   operations.
+//
+// The page writes the heading and anything that is not in the record:
+//
+//   ## A single aya
+//
+//   <Operation id="getAyaTranslation">
+//   Text that only this page says.
+//   </Operation>
+//
+// The same record gives the page's Markdown copy (src/lib/markdown.mjs).
+import { Code, TabItem, Tabs } from '@astrojs/starlight/components';
+import { opById } from '../data/operations.mjs';
+import { UI } from '../data/ui.mjs';
+import { inlineHtml } from '../lib/inline.mjs';
+import { baseOf, displayPaths, errorsTitle, errorWhen, opHref, paramStatus, responseLang, samples } from '../lib/request.mjs';
+import { withBase } from '../plugins/rehype-base-links.mjs';
+import TryIt from './TryIt.astro';
+import UrlBar from './UrlBar.astro';
+
+interface Props {
+  id: string;
+}
+const op = opById(Astro.props.id);
+if (!op) throw new Error(`<Operation id="${Astro.props.id}">: no such operation in src/data/operations.mjs`);
+
+const lang = Astro.locals.starlightRoute.lang === 'ar' ? 'ar' : 'en';
+const t = UI[lang];
+const link = (href: string) => withBase(import.meta.env.BASE_URL, href);
+const html = (text: string) => inlineHtml(text, link);
+const paths = displayPaths(op);
+const tryId = op.write ? undefined : `try-${op.id}`;
+// A parameter's name in the pieces a narrow screen may break it into: after each underscore.
+const nameParts = (name: string) => name.split(/(?<=_)/);
+---
+
+<div class="op">
+  <p set:html={html(op.summary[lang])} />
+
+  {paths.map((path, i) => <UrlBar method={op.method} base={baseOf(op)} path={path} lang={lang} tryTarget={i === paths.length - 1 ? tryId : undefined} />)}
+
+  {
+    op.params.length > 0 && (
+      <table>
+        <thead>
+          <tr>
+            <th>{op.params[0].in === 'body' ? t.field : t.parameter}</th>
+            <th>{t.status}</th>
+            <th>{t.description}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {op.params.map((p) => (
+            <tr>
+              <td>
+                <code dir="ltr">{nameParts(p.name).map((part, i) => <>{i > 0 && <wbr />}{part}</>)}</code>
+              </td>
+              <td>{paramStatus(p, lang)}</td>
+              <td set:html={html(p.description[lang])} />
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    )
+  }
+
+  {tryId && <TryIt op={op} lang={lang} id={tryId} />}
+
+  <Tabs syncKey="lang">
+    {
+      samples(op).map((sample) => (
+        <TabItem label={sample.label}>
+          <Code code={sample.code} lang={sample.lang} />
+        </TabItem>
+      ))
+    }
+  </Tabs>
+
+  <p class="op-label">{t.response}</p>
+  <Code code={op.example.response} lang={responseLang(op)} />
+
+  <slot />
+
+  {
+    op.errors.length > 0 && (
+      <>
+        <p class="op-label">{errorsTitle(op, lang)}</p>
+        <table class="op-errors">
+          <thead>
+            <tr>
+              <th>{t.code}</th>
+              <th>{t.when}</th>
+              <th>{t.handle}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {op.errors.map((error) => (
+              <tr>
+                <td>
+                  <code>{error.status}</code>
+                </td>
+                <td set:html={html(errorWhen(error, lang))} />
+                <td set:html={html(error.handle?.[lang] ?? '')} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </>
+    )
+  }
+
+  <p class="op-related">
+    <strong>{t.related}</strong>{' '}
+    {
+      op.related.map((id, i) => (
+        <>
+          {i > 0 && t.sep}
+          <a href={link(opHref(opById(id), lang))}>{opById(id).title[lang]}</a>
+        </>
+      ))
+    }
+  </p>
+</div>
+
+<script>
+  import '../scripts/actions.ts';
+</script>

@@ -5,6 +5,23 @@ description: "Changes to the public API since these docs were written, newest fi
 
 Changes to the public API since these docs were written, newest first.
 
+## 2026-12-30
+
+The docs were checked against the live API, request by request. What differs from the first edition:
+
+- **79 translations in 59 languages** (77 in 57 before). Sura names stay at 82 languages.
+- **A new field, `audio_path`,** on every item of `/translations/list`: the address of the translation's audio files, `null` when it has none. The 13 translations with audio are the ones that have it. See [Audio](/reference/audio/#translations-with-audio).
+- **Caching.** The lists carry `Cache-Control: public, max-age=300, s-maxage=3600`, not `no-store` as these docs said; the sura and aya answers do carry `no-store`. See [Limits and caching](/reliability/#caching).
+- No endpoint and no field was removed.
+
+In the docs themselves:
+
+- Each operation now has its request with a copy button, a **Try it** form, its errors and its related operations, and [All endpoints](/reference/all/) shows them all on one page.
+- Three complete examples: [a translated mushaf](/recipes/mushaf-reader/), [an audio player](/recipes/audio-player/) and [a script that keeps translations in sync](/recipes/sync-translations/).
+- [Limits and caching](/reliability/): limits, cache headers, versions and service status.
+- For assistants: [/llms.txt](/llms.txt) is now a quick reference that stands on its own, [/llms-small.txt](/llms-small.txt) is about 12 KB (62 KB before), every page has a `.md` copy and a **Copy page for AI** button.
+- [/openapi.json](/openapi.json) is now QuranEnc's whole document. The copy without the note endpoint, which the [OpenAPI page](/reference/openapi/) renders, moved to [/openapi-readonly.json](/openapi-readonly.json).
+
 ## 2026-11-27
 
 These docs were written. They describe the API as it is on this date:
