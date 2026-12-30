@@ -62,17 +62,21 @@
   border: 1px solid var(--sl-color-gray-5);
   border-radius: 6px;
 }
-.urlbar .method {
+/* The method badge, here and in the index of "All endpoints": blue reads,
+   and the one request that writes stands out in orange. */
+.urlbar .method,
+.all-index .method {
   color: #fff;
   background: #0b6fa3;
   border-radius: 4px;
   padding: 0.05rem 0.5rem;
+  font-family: var(--sl-font-mono);
   font-weight: 700;
   font-size: 0.8rem;
   letter-spacing: 0.02em;
 }
-/* The write endpoint stands out. */
-.urlbar .method.post {
+.urlbar .method.post,
+.all-index .method.post {
   background: #b45309;
 }
 .urlbar .url {
@@ -264,11 +268,68 @@
   table-layout: fixed;
 }
 .sl-markdown-content table.all-index th:first-child {
-  width: 56%;
+  width: 60%;
 }
 .sl-markdown-content table.all-index td:first-child code {
   white-space: normal;
   overflow-wrap: anywhere;
+}
+/* One request of the index, laid out left to right in both languages as the
+   request lines are: badge, path, and its copy button at the end of the cell.
+   The badges share a width, so the paths start in one column. */
+.all-index .req {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.sl-markdown-content .all-index .req + .req {
+  margin-top: 0.4rem;
+}
+.all-index .req-line {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+}
+.all-index .req-line a {
+  min-width: 0;
+}
+.all-index .method {
+  flex: none;
+  min-width: 3.1rem;
+  text-align: center;
+}
+.all-index .act {
+  flex: none;
+  padding: 0.05rem 0.6rem;
+  font-size: 0.75rem;
+}
+/* On a phone each request sits above what it returns. */
+@media (max-width: 40rem) {
+  .sl-markdown-content table.all-index,
+  .sl-markdown-content table.all-index :is(tbody, tr, td) {
+    display: block;
+  }
+  .sl-markdown-content table.all-index thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sl-markdown-content table.all-index tr {
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--sl-color-gray-5);
+  }
+  /* "tr >" outweighs the padding that tables get on a phone, further down. */
+  .sl-markdown-content table.all-index tr > td {
+    padding: 0;
+    border: 0;
+  }
+  .sl-markdown-content table.all-index tr > td + td {
+    margin-top: 0.35rem;
+  }
 }
 
 /* "All endpoints" (AllEndpoints.astro): one operation after another, close together. */

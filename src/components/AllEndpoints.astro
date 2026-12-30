@@ -1,7 +1,9 @@
 ---
 // Every operation on one page, for the reader who knows what they are looking
-// for: an index of all requests, then each operation in a few lines (request,
-// parameters, one example, errors) with a link to its full section. Drawn
+// for: an index of all requests (every form of each, with its method in
+// colour and a button that copies its address), then each operation in a few
+// lines (request, parameters, one example, errors) with a link to its full
+// section. Drawn
 // from src/data/operations.mjs; the page's Markdown copy and /llms-small.txt
 // use the same compact form (src/lib/markdown.mjs).
 import { Code } from '@astrojs/starlight/components';
@@ -17,8 +19,11 @@ const t = UI[lang];
 const link = (href: string) => withBase(import.meta.env.BASE_URL, href);
 const html = (text: string) => inlineHtml(text, link);
 const [beforeBase, afterBase] = t.allBase.split('{base}');
-// A request in the index: its path under the API, or the whole address of an audio file.
-const requestLabel = (op: (typeof operations)[number]) => `${op.method} ${op.kind === 'audio' ? baseOf(op) : ''}${displayPaths(op).at(-1)}`;
+type Op = (typeof operations)[number];
+// A request as the index shows it: its path under the API, or the whole
+// address of an audio file, in the pieces a line may break between (before a
+// "/" or a "?", but not inside "https://").
+const shown = (op: Op, path: string) => ((op.kind === 'audio' ? baseOf(op) : '') + path).split(/(?<![:/])(?=[/?])/);
 ---
 
 <p>
@@ -37,11 +42,15 @@ const requestLabel = (op: (typeof operations)[number]) => `${op.method} ${op.kin
       operations.map((op) => (
         <tr>
           <td>
-            <a href={`#${op.id}`}>
-              <code dir="ltr">
-                {requestLabel(op)}
-              </code>
-            </a>
+            {displayPaths(op).map((path) => (
+              <div class="req" dir="ltr">
+                <span class="req-line">
+                  <span class:list={['method', op.method.toLowerCase()]}>{op.method}</span>
+                  <a href={`#${op.id}`}><code>{shown(op, path).map((piece, i) => <>{i > 0 && <wbr />}{piece}</>)}</code></a>
+                </span>
+                <button type="button" class="act" data-copy={baseOf(op) + path} title={baseOf(op) + path}>{t.copy}</button>
+              </div>
+            ))}
           </td>
           <td set:html={html(op.summary[lang])} />
         </tr>

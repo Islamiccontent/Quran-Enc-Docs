@@ -173,6 +173,14 @@ start('Operations');
 for (const lang of ['en', 'ar']) {
   const prefix = lang === 'ar' ? 'ar/' : '';
   const everything = pages.get(`${prefix}reference/all`);
+  // The index at the top of "All endpoints": every form of every request, each
+  // with the button that copies its address and a badge of its method.
+  const index = entities(everything?.html.match(/<table class="all-index"[\s\S]*?<\/table>/)?.[0] ?? '');
+  for (const method of new Set(operations.map((op) => op.method))) {
+    const requests = operations.filter((op) => op.method === method).flatMap(displayPaths).length;
+    const badges = count(index, new RegExp(`class="method ${method.toLowerCase()}"`, 'g'));
+    check(badges === requests, `/${prefix}reference/all: the index marks ${badges} requests as ${method}, there are ${requests}`);
+  }
   for (const op of operations) {
     const page = pages.get(prefix + op.page);
     if (!check(Boolean(page), `${op.id}: its page /${prefix}${op.page} was not built`)) continue;
@@ -181,6 +189,9 @@ for (const lang of ['en', 'ar']) {
     else check(!page.html.includes('class="tryit'), `${op.id}: the write endpoint must not have a Try it form`);
     for (const path of displayPaths(op)) check(page.html.includes(entities(path)) || page.html.includes(path), `${op.id}: /${prefix}${op.page} does not show ${path}`);
     check(Boolean(everything?.ids.has(op.id)), `${op.id}: missing from /${prefix}reference/all`);
+    for (const path of displayPaths(op)) {
+      check(index.includes(`data-copy="${baseOf(op)}${path}"`), `${op.id}: the index of /${prefix}reference/all does not list ${op.method} ${path}`);
+    }
   }
 }
 
